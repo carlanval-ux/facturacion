@@ -62,7 +62,7 @@ Reglas (el agente rechaza todo lo demás, **campos desconocidos incluidos**):
 | `action` | `provision`, `suspend`, `reactivate`, `status`, `entitlements`, `ejercicio`, `preflight`, `deprovision-dry-run` |
 | `tenant.id` | ULID estable del MASTER; el slug queda ligado a él **para siempre** (`/etc/fs/tenants/<slug>.master.json`) |
 | `tenant.slug` | `^[a-z0-9][a-z0-9-]{0,26}[a-z0-9]$` (2-28), sin `--` (IDN), no reservado: `master www api admin mail smtp imap ftp ns1 ns2 app panel portal status staging test demo motor facturalo teleco clarto redtelecom tpv root localhost default cdn static assets dev prod backup dns vpn git ci support soporte billing ploi` ni prefijos `teleco-`/`fs-`. Inmutable. Mismo patrón que los scripts del host (así el slug nunca es una opción para `useradd`/`mysql`/nginx) |
-| `tenant.hostname` | exactamente `<slug>.facturalo.redtelecom.app` (sin dominios propios en v1) |
+| `tenant.hostname` | exactamente `<slug>.facturalo.redtelecom.app` o `<slug>.facturizate.com` (lista cerrada, `BASE_DOMAINS` en `master/lib.php`; sin dominios propios en v1) |
 | `legal_name` | solo `provision`, **obligatorio**: razón social CENSAL exacta (la que la AEAT valida contra el NIF; persona física: `APELLIDOS NOMBRE` como en el certificado). Solo mayúsculas (con acentos y Ñ), dígitos y `. , & ' / ( ) -`, sin espacios dobles ni minúsculas, ≤100. Se guarda en `Empresa.nombre`; el nombre comercial (`trade_name`) va solo en `nombrecorto` |
 | `trade_name`, `company.*`, `admin_email` | solo `provision`; texto sin caracteres de control, longitudes máximas; `company.{cifnif,direccion,ciudad,provincia,codpostal}` obligatorios; `admin_email` formato estricto |
 | `entitlements` | `provision` (opcional: si falta, **los 7 módulos a 0**) y `entitlements` (obligatorio): `serial` entero ≥ 1 y `modulos` con **exactamente** las 7 claves booleanas |
@@ -189,3 +189,8 @@ Por qué:
 ## 10. Obligaciones del lado MASTER (Teleco/Clarto)
 
 Un registro `tenant` con ULID, slug inmutable único y estado propio (`draft→provisioning→active|error`, `active⇄suspended`); una sola petición pendiente por tenant; `request_id` ULID nuevo por cada intento; firmar con el canónico de §4; verificar la firma de la respuesta antes de fiarse; aplicar `tenant_state` de la respuesta solo de la petición más reciente del tenant; mostrar la contraseña inicial una sola vez; auditar al operador (MFA, rol `owner/operator`) por cada petición con su `request_id`.
+
+## Dominio Facturizate (2026-12-01)
+El producto pasa a llamarse **Facturizate** (`facturizate.com`, Hostinger). Durante la transición el agente admite **dos dominios base** para `tenant.hostname`: `facturalo.redtelecom.app` y `facturizate.com` (`BASE_DOMAINS` en `deploy/fs-tpv/master/lib.php`; el resto del hostname sigue siendo exactamente `<slug>.<dominio>`).
+- DNS: comodín `*.facturizate.com  A  151.80.149.132` creado en Hostinger (TTL 300). Mismo criterio que arriba: certificado por host con certbot HTTP-01 (50/semana por dominio registrado, contado aparte de `redtelecom.app`).
+- `provision` admite además `tenant.sso_emp` (uuid minúscula, opcional): empresa de Teleco ligada al tenant; se guarda en `facturalo.sso_emp` y habilita el acceso SSO (`POST /SsoCanjear`, receptor en el plugin Facturalo).
