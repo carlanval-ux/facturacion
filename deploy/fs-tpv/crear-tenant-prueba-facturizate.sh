@@ -8,8 +8,8 @@ SLUG="${1:-prueba-fz}"; HOST="$SLUG.facturizate.com"; TAG="${RELEASE_TAG:-fs-v20
 ART="/home/ploi/fs-releases/$TAG.tar.gz"; S=/usr/local/sbin
 [ -f "$ART" ] || { echo "Falta $ART"; exit 1; }
 echo "DNS $HOST -> $(getent hosts "$HOST" | awk '{print $1}')  (debe ser $(curl -s -4 ifconfig.me))"
-FS_ADMIN_EMAIL="${FS_ADMIN_EMAIL:-info@facturizate.com}" bash "$S/provision-fs-tenant.sh" "$SLUG" "$HOST" "$ART" 2>/dev/null \
-  || FS_ADMIN_EMAIL="${FS_ADMIN_EMAIL:-info@facturizate.com}" "$S/fs-provision-tenant" "$SLUG" "$HOST" "$ART"
+export FS_ADMIN_EMAIL="${FS_ADMIN_EMAIL:-info@facturizate.com}"
+"$S/fs-provision-tenant" "$SLUG" "$HOST" "$ART"
 "$S/fs-bootstrap-tenant" "$SLUG"
 echo "--- comprobacion"
 curl -s -o /dev/null -w "HTTPS $HOST -> %{http_code}\n" --max-time 20 "https://$HOST/login"
