@@ -69,6 +69,9 @@ function req(string $action, array $over = [], ?string $id = null): array
     return array_replace_recursive($r, $over);
 }
 $v = fn(array $r) => validate_request($r, T0 + 10, $r['request_id']);
+ok($v(req('suspend', ['tenant' => ['hostname' => 'acme.facturizate.com']])) === [], 'hostname facturizate valido', json_encode($v(req('suspend', ['tenant' => ['hostname' => 'acme.facturizate.com']]))));
+ok($v(req('suspend', ['tenant' => ['hostname' => 'otro.facturizate.com']])) !== [], 'hostname facturizate de otro slug rechazado');
+ok($v(req('suspend', ['tenant' => ['hostname' => 'acme.facturizate.com.evil.example']])) !== [], 'hostname facturizate con sufijo ajeno rechazado');
 ok($v(req('provision')) === [], 'provision valido', json_encode($v(req('provision'))));
 foreach (ACTIONS as $a) {
     ok($v(req($a)) === [], "accion $a valida", json_encode($v(req($a))));

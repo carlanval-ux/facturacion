@@ -185,7 +185,7 @@ class Xml
 
     private static function sistema(array $s): string
     {
-        return '<sf:SistemaInformatico><sf:NombreRazon>' . self::esc($s['nombre']) . '</sf:NombreRazon><sf:NIF>' . self::esc($s['nif']) . '</sf:NIF><sf:NombreSistemaInformatico>VerifactuFacturalo</sf:NombreSistemaInformatico>'
+        return '<sf:SistemaInformatico><sf:NombreRazon>' . self::esc($s['nombre']) . '</sf:NombreRazon><sf:NIF>' . self::esc($s['nif']) . '</sf:NIF><sf:NombreSistemaInformatico>VerifactuFacturizate</sf:NombreSistemaInformatico>'
             . '<sf:IdSistemaInformatico>' . self::esc($s['id']) . '</sf:IdSistemaInformatico><sf:Version>' . self::esc($s['version']) . '</sf:Version><sf:NumeroInstalacion>' . self::esc($s['instalacion']) . '</sf:NumeroInstalacion>'
             . '<sf:TipoUsoPosibleSoloVerifactu>S</sf:TipoUsoPosibleSoloVerifactu><sf:TipoUsoPosibleMultiOT>N</sf:TipoUsoPosibleMultiOT><sf:IndicadorMultiplesOT>N</sf:IndicadorMultiplesOT></sf:SistemaInformatico>';
     }

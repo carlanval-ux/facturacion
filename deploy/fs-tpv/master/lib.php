@@ -7,6 +7,8 @@ namespace FsMaster;
 
 const VERSION = 1;
 const BASE_DOMAIN = 'facturalo.redtelecom.app';
+// Dominios admitidos para el host del tenant (transicion Facturalo -> Facturizate; el primero es el de siempre).
+const BASE_DOMAINS = ['facturalo.redtelecom.app', 'facturizate.com'];
 const ACTIONS = ['provision', 'suspend', 'reactivate', 'status', 'entitlements', 'ejercicio', 'preflight', 'deprovision-dry-run'];
 const MODULES = ['impagos', 'sepa', 'cobros', 'trimestral', 'aceptacion', 'anticipos', 'recurrentes'];
 // Clave de modulo -> plugin de FS que la implementa (el plugin siempre se activa; el ajuste facturalo.modulos.<clave> lo enciende o apaga).
@@ -36,9 +38,19 @@ function slug_error(mixed $s): ?string
     return null;
 }
 
-function hostname_for(string $slug): string
+function hostname_for(string $slug, string $base = BASE_DOMAIN): string
 {
-    return $slug . '.' . BASE_DOMAIN;
+    return $slug . '.' . $base;
+}
+
+function hostname_ok(mixed $host, string $slug): bool
+{
+    foreach (BASE_DOMAINS as $b) {
+        if ($host === hostname_for($slug, $b)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 function is_ulid(mixed $v): bool
@@ -136,8 +148,8 @@ function validate_request(array $r, int $now, string $fileId): array
     }
     if ($m = slug_error($tn['slug'] ?? null)) {
         $e[] = $m;
-    } elseif (($tn['hostname'] ?? null) !== hostname_for($tn['slug'])) {
-        $e[] = 'tenant.hostname debe ser <slug>.' . BASE_DOMAIN;
+    } elseif (!hostname_ok($tn['hostname'] ?? null, $tn['slug'])) {
+        $e[] = 'tenant.hostname debe ser <slug>.' . implode(' o <slug>.', BASE_DOMAINS);
     }
     if ($action === 'provision') {
         if (!text_ok($tn['trade_name'] ?? null, 100)) {

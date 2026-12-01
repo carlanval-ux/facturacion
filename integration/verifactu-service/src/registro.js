@@ -31,7 +31,7 @@ export const huellaAlta = ({ nif, numserie, fecha, tipo, cuotaTotal, importeTota
 export const huellaAnulacion = ({ nif, numserie, fecha, huellaAnterior = '', fechaHora }) => sha(par([['IDEmisorFacturaAnulada', nif], ['NumSerieFacturaAnulada', numserie],
   ['FechaExpedicionFacturaAnulada', fecha], ['Huella', huellaAnterior], ['FechaHoraHusoGenRegistro', fechaHora]]));
 
-const SISTEMA_PRUEBA = { nombreRazon: 'Facturalo (RED TELECOM CONECTA, S.L.)', nif: process.env.SISTEMA_NIF || 'B00000000', nombreSistema: 'FacturaloVerifactu', id: 'FV', version: '0.1', instalacion: '1' };
+const SISTEMA_PRUEBA = { nombreRazon: 'Facturizate (RED TELECOM CONECTA, S.L.)', nif: process.env.SISTEMA_NIF || 'B00000000', nombreSistema: 'FacturizateVerifactu', id: 'FV', version: '0.1', instalacion: '1' };
 const sistemaXml = (s) => `<sf:SistemaInformatico><sf:NombreRazon>${xmlEsc(s.nombreRazon)}</sf:NombreRazon><sf:NIF>${xmlEsc(s.nif)}</sf:NIF><sf:NombreSistemaInformatico>${xmlEsc(s.nombreSistema)}</sf:NombreSistemaInformatico>`
   + `<sf:IdSistemaInformatico>${xmlEsc(s.id)}</sf:IdSistemaInformatico><sf:Version>${xmlEsc(s.version)}</sf:Version><sf:NumeroInstalacion>${xmlEsc(s.instalacion)}</sf:NumeroInstalacion>`
   + '<sf:TipoUsoPosibleSoloVerifactu>S</sf:TipoUsoPosibleSoloVerifactu><sf:TipoUsoPosibleMultiOT>N</sf:TipoUsoPosibleMultiOT><sf:IndicadorMultiplesOT>N</sf:IndicadorMultiplesOT></sf:SistemaInformatico>';
