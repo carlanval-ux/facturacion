@@ -41,6 +41,13 @@ for s in "${SLUGS[@]}"; do
   d=/srv/fs/$s/current
   [ -d "$d" ] || { echo "== $s: no existe $d (omitido)"; continue; }
   echo "== $s"
-  php "$PHP" "$d" 2>&1 | grep -v "PHP Warning" | cut -c1-300
+  # La cache de Twig (envio de prueba) solo la puede escribir el usuario del tenant: se ejecuta como el dueno de MyFiles.
+  dueno=$(stat -c %U "$d/MyFiles/" 2>/dev/null || id -un)
+  if [ -n "${TEST_TO}" ] && [ "$dueno" != "$(id -un)" ]; then
+    chmod 644 "$PHP"
+    sudo -n --preserve-env=SMTP_PASS,CUENTA,TEST_TO -u "$dueno" php "$PHP" "$d" 2>&1 | grep -v "PHP Warning" | cut -c1-300
+  else
+    php "$PHP" "$d" 2>&1 | grep -v "PHP Warning" | cut -c1-300
+  fi
 done
 echo "Hecho. Para probar un tenant: TEST_TO=tu@correo.com bash $0 <slug>  (o desde el panel: Administrador > Email > Probar)"
