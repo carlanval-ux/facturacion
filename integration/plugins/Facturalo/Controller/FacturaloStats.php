@@ -14,7 +14,7 @@ class FacturaloStats extends Controller
     {
         $data = parent::getPageData();
         $data['menu'] = 'reports';
-        $data['title'] = 'Facturalo stats';
+        $data['title'] = 'Facturizate stats';
         $data['icon'] = 'fa-solid fa-chart-column';
         $data['showonmenu'] = false;
         return $data;

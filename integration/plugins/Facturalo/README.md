@@ -1,4 +1,4 @@
-# Facturalo (plugin de marca blanca)
+# Facturizate (plugin de marca blanca)
 
 ## Protección de fecha de facturas de cliente
 `Extension/Model/FacturaCliente.php` (hook `saveBefore`) rechaza guardar una factura de cliente con `fecha` posterior a hoy.

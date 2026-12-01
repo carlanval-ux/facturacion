@@ -13,7 +13,7 @@
                 {{ showMessage(log, ['info'], 'info') }}
             </div>
             <div class="fl-card">
-                <a href="{{ asset('login') }}"><img class="fl-logo" src="{{ asset('Dinamic/Assets/Images/horizontal-logo.png') }}" alt="Facturalo"/></a>
+                <a href="{{ asset('login') }}"><img class="fl-logo" src="{{ asset('Dinamic/Assets/Images/horizontal-logo.png') }}" alt="Facturizate"/></a>
                 {% if fsc.step == 'request' %}
                     <form action="{{ asset('RecuperarClave') }}" method="post">
                         {{ formToken() }}
@@ -65,6 +65,6 @@
             </div>
         </div>
     </main>
-    <footer>Facturalo · RED TELECOM CONECTA, S.L.</footer>
+    <footer>Facturizate · RED TELECOM CONECTA, S.L.</footer>
     </body>
 {% endblock %}

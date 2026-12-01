@@ -10,8 +10,8 @@ class PDFExport extends \FacturaScripts\Core\Lib\Export\PDFExport
     public function newPage(string $orientation = 'portrait', bool $forceNewPage = false)
     {
         parent::newPage($orientation, $forceNewPage);
-        $this->pdf->addInfo('Creator', 'Facturalo');
-        $this->pdf->addInfo('Producer', 'Facturalo');
+        $this->pdf->addInfo('Creator', 'Facturizate');
+        $this->pdf->addInfo('Producer', 'Facturizate');
     }
 
     protected function insertFooter()

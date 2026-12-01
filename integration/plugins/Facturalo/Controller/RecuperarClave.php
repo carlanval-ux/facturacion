@@ -153,8 +153,8 @@ class RecuperarClave implements ControllerInterface
 
         $mail = NewMail::create()
             ->to($user->email)
-            ->subject('Recupera tu acceso a Facturalo')
-            ->addMainBlock(new TextBlock('Hemos recibido una solicitud para restablecer la contraseña de tu cuenta en Facturalo. '
+            ->subject('Recupera tu acceso a Facturizate')
+            ->addMainBlock(new TextBlock('Hemos recibido una solicitud para restablecer la contraseña de tu cuenta en Facturizate. '
                 . 'Pulsa el botón para elegir una nueva. El enlace es de un solo uso y caduca en 1 hora.'))
             ->addMainBlock(new ButtonBlock('Elegir nueva contraseña', $base . '/RecuperarClave?t=' . $token))
             ->addMainBlock(new TextBlock('Si no lo has solicitado tú, ignora este correo: tu contraseña no cambiará.'));
