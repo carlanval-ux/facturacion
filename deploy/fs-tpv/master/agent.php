@@ -379,6 +379,10 @@ final class Agent
                 $c = $x['req']['tenant']['company'];
                 $h->sql($x['db'], 'UPDATE empresas SET nombre = ?, nombrecorto = ?, cifnif = ?, direccion = ?, ciudad = ?, provincia = ?, codpostal = ?, email = ? WHERE idempresa = 1',
                     [$x['req']['tenant']['legal_name'], preg_replace('/^(.{0,32}).*$/us', '$1', $x['req']['tenant']['trade_name']), $c['cifnif'], $c['direccion'], $c['ciudad'], $c['provincia'], $c['codpostal'], $c['email'] ?? '']);
+                if (isset($x['req']['tenant']['sso_emp'])) {
+                    // el receptor SSO del plugin Facturalo solo deja entrar a esta empresa (ajuste facturalo.sso_emp)
+                    $h->sql($x['db'], "INSERT INTO settings (name, properties) VALUES ('facturalo', JSON_OBJECT('sso_emp', ?)) ON DUPLICATE KEY UPDATE properties = JSON_SET(COALESCE(properties, '{}'), '$.sso_emp', ?)", [$x['req']['tenant']['sso_emp'], $x['req']['tenant']['sso_emp']]);
+                }
                 $this->clearCache($slug);
                 return ['detail' => 'datos de la empresa cargados'];
             case 'ejercicio':

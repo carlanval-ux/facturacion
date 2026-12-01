@@ -139,7 +139,7 @@ function validate_request(array $r, int $now, string $fileId): array
         $e[] = 'tenant requerido';
         return $e;
     }
-    $tallowed = $action === 'provision' ? ['id', 'slug', 'hostname', 'trade_name', 'legal_name', 'admin_email', 'company'] : ['id', 'slug', 'hostname'];
+    $tallowed = $action === 'provision' ? ['id', 'slug', 'hostname', 'trade_name', 'legal_name', 'admin_email', 'company', 'sso_emp'] : ['id', 'slug', 'hostname'];
     if ($x = array_diff(array_keys($tn), $tallowed)) {
         $e[] = 'tenant: campos no permitidos para ' . $action . ': ' . implode(',', $x);
     }
@@ -152,6 +152,10 @@ function validate_request(array $r, int $now, string $fileId): array
         $e[] = 'tenant.hostname debe ser <slug>.' . implode(' o <slug>.', BASE_DOMAINS);
     }
     if ($action === 'provision') {
+        // sso_emp (opcional): uuid de la empresa en Teleco a la que pertenece el tenant; habilita el acceso SSO de esa empresa.
+        if (isset($tn['sso_emp']) && (!is_string($tn['sso_emp']) || !preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $tn['sso_emp']))) {
+            $e[] = 'tenant.sso_emp: uuid en minusculas';
+        }
         if (!text_ok($tn['trade_name'] ?? null, 100)) {
             $e[] = 'trade_name invalido';
         }
