@@ -2,14 +2,14 @@
 # Instala el agente MASTER de Facturalo en el host. COMO ROOT, desde esta carpeta:   sudo bash instalar-todo.sh
 # Idempotente. NO activa el temporizador, NO toca tenants (redtelecom, teleco-test, carlos), nginx ni /srv/fs. NO imprime la clave.
 # Si algo falla, deshace lo creado en ESTA ejecucion (y restaura sshd). Variables opcionales:
-#   RELEASE_TAG=fs-v2026.72-plug10     etiqueta de release por defecto
+#   RELEASE_TAG=fs-v2026.72-plug16     etiqueta de release por defecto
 #   RELEASE_FROM=<ruta a un fs-release.tar.gz>   lo publica como <RELEASE_TAG>.tar.gz(+.sha256) si aun no existe
 #   CONFIGURAR_SSHD=1   (OPT-IN) instala el fragmento sshd; exige que sshd -T de ploi y root no cambie, si no hace rollback sin recargar
 #   MASTER_PUBKEY='ssh-ed25519 AAAA... panel' [MASTER_IP=1.2.3.4]   clave publica SFTP del panel (se anade con restrict y from=)
 set -Eeuo pipefail
 [[ $EUID -eq 0 ]] || { echo "ejecutar como root" >&2; exit 1; }
 D="$(cd "$(dirname "$0")" && pwd)"
-TAG="${RELEASE_TAG:-fs-v2026.72-plug10}"
+TAG="${RELEASE_TAG:-fs-v2026.72-plug16}"
 [[ "$TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]] || { echo "RELEASE_TAG invalido" >&2; exit 1; }
 REL=/home/ploi/fs-releases
 for f in lib.php agent.php agent.json.example sshd-fs-master.conf.example systemd/fs-master-agent.service systemd/fs-master-agent.timer ../fs-enable-plugins.sh; do
