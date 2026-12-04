@@ -77,8 +77,12 @@ ok($v(req('provision', ['tenant' => ['sso_emp' => 'no-es-uuid']])) !== [], 'sso_
 ok($v(req('suspend', ['tenant' => ['sso_emp' => '11111111-1111-4111-8111-111111111111']])) !== [], 'sso_emp solo en provision');
 ok($v(req('provision')) === [], 'provision valido', json_encode($v(req('provision'))));
 foreach (ACTIONS as $a) {
-    ok($v(req($a)) === [], "accion $a valida", json_encode($v(req($a))));
+    $extra = $a === "deploy" ? ["release" => ["tag" => "fs-v2026.72-plug18"]] : [];
+    ok($v(req($a, $extra)) === [], "accion $a valida", json_encode($v(req($a, $extra))));
 }
+ok($v(req("deploy")) !== [], "deploy sin release rechazado");
+ok($v(req("deploy", ["release" => ["tag" => "../x"]])) !== [], "deploy con etiqueta invalida rechazado");
+ok($v(req("suspend", ["release" => ["tag" => "v1"]])) !== [], "release solo en provision y deploy");
 $bad = [
     'campo extra' => req('suspend') + ['x' => 1],
     'version' => req('suspend', ['version' => 2]),

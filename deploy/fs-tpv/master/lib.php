@@ -9,7 +9,7 @@ const VERSION = 1;
 const BASE_DOMAIN = 'facturalo.redtelecom.app';
 // Dominios admitidos para el host del tenant (transicion Facturalo -> Facturizate; el primero es el de siempre).
 const BASE_DOMAINS = ['facturalo.redtelecom.app', 'facturizate.com'];
-const ACTIONS = ['provision', 'suspend', 'reactivate', 'status', 'entitlements', 'ejercicio', 'preflight', 'deprovision-dry-run'];
+const ACTIONS = ['provision', 'suspend', 'reactivate', 'status', 'entitlements', 'ejercicio', 'deploy', 'preflight', 'deprovision-dry-run'];
 const MODULES = ['impagos', 'sepa', 'cobros', 'trimestral', 'aceptacion', 'anticipos', 'recurrentes'];
 // Clave de modulo -> plugin de FS que la implementa (el plugin siempre se activa; el ajuste facturalo.modulos.<clave> lo enciende o apaga).
 const MODULE_PLUGINS = [
@@ -185,10 +185,13 @@ function validate_request(array $r, int $now, string $fileId): array
     }
     if (isset($r['release'])) {
         $rel = $r['release'];
-        if ($action !== 'provision' || !is_array($rel) || array_keys($rel) !== ['tag'] || !is_string($rel['tag'])
+        if (!in_array($action, ['provision', 'deploy'], true) || !is_array($rel) || array_keys($rel) !== ['tag'] || !is_string($rel['tag'])
             || !preg_match('/\A[A-Za-z0-9][A-Za-z0-9._-]{0,63}\z/', $rel['tag'])) {
-            $e[] = 'release: solo en provision, {"tag":"<etiqueta>"}';
+            $e[] = 'release: solo en provision y deploy, {"tag":"<etiqueta>"}';
         }
+    }
+    if ($action === 'deploy' && !isset($r['release'])) {
+        $e[] = 'deploy requiere release {"tag":"<etiqueta>"}';
     }
     return $e;
 }
@@ -252,6 +255,7 @@ function transition(string $state, string $action): array
             default => $no("no se puede reactivar un tenant en estado $state"),
         },
         'entitlements', 'ejercicio' => in_array($state, ['active', 'suspended'], true) ? $ok($state) : $no("la accion requiere active o suspended (hay $state)"),
+        'deploy' => $state === 'active' ? $ok('active') : $no("solo se actualiza la version de un tenant activo (hay $state)"),
         'status', 'preflight', 'deprovision-dry-run' => $ok($state),
         default => $no('accion invalida'),
     };
@@ -262,7 +266,7 @@ function plan(string $action): array
 {
     return match ($action) {
         'provision' => ['preflight', 'bind', 'provision', 'bootstrap', 'deploy', 'plugins', 'company', 'ejercicio', 'email', 'entitlements', 'verify', 'admin'],
-        'suspend' => ['suspend'], 'ejercicio' => ['ejercicio'], 'reactivate' => ['reactivate'], 'entitlements' => ['entitlements'],
+        'suspend' => ['suspend'], 'ejercicio' => ['ejercicio'], 'reactivate' => ['reactivate'], 'entitlements' => ['entitlements'], 'deploy' => ['deploy'],
         'status' => ['status'], 'preflight' => ['preflight'], 'deprovision-dry-run' => ['deprovision-dry-run'],
     };
 }

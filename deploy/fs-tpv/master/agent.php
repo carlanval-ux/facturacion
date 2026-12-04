@@ -373,8 +373,13 @@ final class Agent
             case 'plugins':
                 return $this->applyPlugins($x);
             case 'deploy':
+                $tag = basename($tar(), '.tar.gz');
+                if ($x['req']['action'] === 'deploy' && ($bind['release'] ?? null) === $tag) {   // idempotente: misma version ya desplegada
+                    return ['detail' => "release $tag ya desplegada", 'result' => ['release' => ['tag' => $tag, 'noop' => true]]];
+                }
                 $this->must($h->exec(["$sbin/fs-deploy-release", $slug, $tar()]), 'DEPLOY_FAILED');
-                return ['detail' => 'release activa'];
+                $this->setBind($slug, ['release' => $tag]);
+                return ['detail' => "release $tag activa", 'result' => ['release' => ['tag' => $tag]]];
             case 'company':
                 $c = $x['req']['tenant']['company'];
                 $h->sql($x['db'], 'UPDATE empresas SET nombre = ?, nombrecorto = ?, cifnif = ?, direccion = ?, ciudad = ?, provincia = ?, codpostal = ?, email = ? WHERE idempresa = 1',
