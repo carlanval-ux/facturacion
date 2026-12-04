@@ -99,7 +99,8 @@ SSHD_BACKUP=""                                                            # ya v
 fi
 
 echo "[5/5] release por defecto: $TAG"
-printf '%s\n' "$TAG" > /etc/fs-master/default-release; chmod 644 /etc/fs-master/default-release
+[[ -s /etc/fs-master/default-release ]] || printf '%s\n' "$TAG" > /etc/fs-master/default-release   # no pisa una version ya fijada por el OWNER
+chmod 644 /etc/fs-master/default-release
 if [[ ! -f "$REL/$TAG.tar.gz" || ! -f "$REL/$TAG.tar.gz.sha256" ]]; then
   if [[ -n "${RELEASE_FROM:-}" && -f "$RELEASE_FROM" ]]; then
     install -m 640 -o ploi -g ploi "$RELEASE_FROM" "$REL/$TAG.tar.gz"
