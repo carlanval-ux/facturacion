@@ -45,7 +45,7 @@ class AyudaApi extends Controller
         }
 
         $res = Ayuda::llamar($accion, $cuerpo, (string)$user->nick, $user->admin ? 'admin' : 'usuario');
-        if (null === $res || !in_array($res['status'], [200, 429], true)) {
+        if (null === $res || !in_array($res['status'], [200, 404, 429], true)) {   // 404: seccion inexistente o no visible para su rol
             $response->setHttpCode(Response::HTTP_SERVICE_UNAVAILABLE)->json(['error' => 'ayuda-no-disponible']);
             return;
         }

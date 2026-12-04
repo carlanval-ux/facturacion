@@ -60,7 +60,7 @@ final class Ayuda
     {
         $clave = self::clave();
         $tenant = Sso::tenantEmp();
-        if (null === $clave || '' === $tenant || !in_array($accion, self::ACCIONES, true) || '' === $nick || strlen($nick) > 50) {
+        if (null === $clave || '' === $tenant || !in_array($accion, self::ACCIONES, true) || 1 !== preg_match('/^[A-Za-z0-9_@+.-]{1,50}$/', $nick)) {
             return null;
         }
         $ts = $ts ?? time();

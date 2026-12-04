@@ -18,6 +18,27 @@ final class AyudaTest extends TestCase
             Ayuda::firma($clave, 1800000000, self::TENANT, 'ana', 'admin', 'preguntar', $cuerpo));
     }
 
+    /** Vector publicado por Teleco en docs/ayuda/API-TENANTS.md (PR #496): el mismo calculo debe dar la misma firma. */
+    public function testFirmaCoincideConElVectorDeTeleco(): void
+    {
+        $clave = hash('sha256', 'ayuda-v1|secreto-ficticio-de-prueba-0123456789abcdef', true);
+        $this->assertSame('c0fbbede92192f2c436c3d81d6205d5ac2170b9099407f9ad28d8b7c975f8bc3', bin2hex($clave));
+        $cuerpo = Ayuda::cuerpo('preguntar', ['pregunta' => '¿Cómo anulo una factura?']);
+        $this->assertSame('22e191146effc0777214018c12e9c17c01c5a2acd1c77e3a716ff5744ff43ea8', hash('sha256', (string)$cuerpo));
+        $this->assertSame('f22d2074ff290c5c59992ebbadd373de71d3025eff5a64917df774e5f3e4b4c2',
+            Ayuda::firma($clave, 1796385600, '3f1c2b4a-9d8e-4f10-8a2b-6c5d4e3f2a1b', 'maria.lopez', 'admin', 'preguntar', (string)$cuerpo));
+    }
+
+    public function testElNickSigueElAlfabetoDeTeleco(): void
+    {
+        putenv('FACTURALO_SSO_SECRET=' . self::SECRETO);
+        // con un nick invalido no se llama a nadie (devuelve null antes de la red)
+        foreach (['', 'con espacio', 'ñandú', str_repeat('a', 51), "a\nb"] as $nick) {
+            $this->assertNull(Ayuda::llamar('indice', '{}', $nick, 'admin'));
+        }
+        putenv('FACTURALO_SSO_SECRET');
+    }
+
     public function testLaFirmaCambiaConCadaCampo(): void
     {
         $clave = hash('sha256', 'ayuda-v1|' . self::SECRETO, true);
