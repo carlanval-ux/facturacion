@@ -1,5 +1,3 @@
-# BLOQUEADO mientras el OWNER no apruebe la publicacion (ver PENDIENTES.md).
-# Al publicar: sustituir "Disallow: /" por "Disallow:" (vacio) y activar la linea Sitemap.
 User-agent: *
-Disallow: /
-# Sitemap: https://facturizate.com/sitemap.xml
+Disallow:
+Sitemap: https://facturizate.com/sitemap.xml

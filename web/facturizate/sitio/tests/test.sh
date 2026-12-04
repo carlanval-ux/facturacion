@@ -15,7 +15,7 @@ for f in *.html; do
     [ -e "$l" ] || { echo "FALLO enlace roto en $f: $l"; echo x >> tests/.rotos; }; done
 done
 [ -e tests/.rotos ] && { FAIL=1; rm tests/.rotos; } || echo "OK   enlaces internos sin roturas"
-for f in *.html; do grep -q 'name="robots" content="noindex,nofollow"' "$f" && echo "OK   noindex en $f" || { echo "FALLO sin noindex en $f"; FAIL=1; }; done
+for f in *.html; do if [ "$f" = gracias.html ]; then grep -q 'name="robots" content="noindex,nofollow"' "$f" && echo "OK   noindex en $f" || { echo "FALLO: gracias.html debe llevar noindex"; FAIL=1; }; else grep -q 'name="robots"' "$f" && { echo "FALLO: $f no debe llevar meta robots (indexable)"; FAIL=1; } || echo "OK   indexable $f"; fi; done
 J='-H Accept:application/json'
 V=(--data-urlencode nombre="Ana Perez" --data-urlencode empresa="Mi Empresa SL" --data-urlencode nif=B19918630 --data-urlencode email=ana@example.com --data-urlencode telefono="600 123 456" --data-urlencode plan=profesional --data-urlencode periodo=anual --data-urlencode "modulos[]=sepa" --data-urlencode "modulos[]=cobros" --data-urlencode mensaje="Hola" --data-urlencode privacidad=1)
 t "POST valido (JSON)" "$(code $J "${V[@]}" $U/contratar.php)" 200

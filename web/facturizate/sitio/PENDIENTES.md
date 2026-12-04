@@ -30,3 +30,11 @@
 - [ ] Comprobar que `_datos/` y `tests/` quedan bloqueados (el `.htaccess` lo hace en Apache/LiteSpeed). No se sube `tests/`.
 - [ ] No se envía confirmación automática al visitante (06-contratacion la prevé); decidir si se añade.
 - [ ] No se ha probado el renderizado en navegador real ni Lighthouse/axe.
+
+
+## Actualización 04/12/2026 (decisiones del OWNER)
+- [x] Prueba gratuita: SÍ, 15 días (en hero, precios, FAQ y formulario). Sin afirmar «sin tarjeta» ni condiciones: confirmar y publicar las condiciones de la prueba.
+- [x] Datos registrales tomados de https://redtelecom.es/aviso-legal/: «Inscrita en el Registro Mercantil de Valencia, Folio Electrónico IRUS:1000425715356, Inscripción 1ª». Denominación oficial: RED TELECOM CONECTA, SLU.
+- [x] Se quita el «no indexar» (meta robots y robots.txt) salvo en gracias.html; se activa el Sitemap.
+- [ ] Revisar con asesoría jurídica: plazo de conservación de solicitudes no formalizadas (propuesta: 12 meses), proveedores y transferencias en privacidad.html, y texto de cumplimiento VERI*FACTU (declaración responsable).
+- [ ] Permanencia: sigue sin afirmarse.
