@@ -8,6 +8,7 @@ use FacturaScripts\Core\Tools;
 use FacturaScripts\Plugins\Facturalo\Lib\Defaults;
 use FacturaScripts\Plugins\Facturalo\Lib\LoginEmail;
 use FacturaScripts\Plugins\Facturalo\Lib\Staff;
+use FacturaScripts\Plugins\Facturalo\Lib\Sso;
 use Twig\TwigFunction;
 
 final class Init extends InitClass
@@ -35,6 +36,22 @@ final class Init extends InitClass
         // identidad visual (se carga tras el CSS del nucleo)
         AssetManager::addCss(Tools::config('route') . '/Dinamic/Assets/CSS/facturalo.css', 10);
         AssetManager::addJs(Tools::config('route') . '/Dinamic/Assets/JS/facturalo.js', 10);
+        $this->ayuda();
+    }
+
+    // manual y asistente: solo si el tenant esta ligado a su empresa en Teleco y tiene el secreto compartido
+    private function ayuda(): void
+    {
+        $activa = false;
+        try {
+            $activa = null !== Sso::secret() && '' !== Sso::tenantEmp();
+        } catch (\Throwable $e) {
+            // sin base de datos aun: sin ayuda hasta la siguiente peticion
+        }
+        Html::addFunction(new TwigFunction('flAyuda', fn() => $activa));
+        if ($activa) {
+            AssetManager::addJs(Tools::config('route') . '/Dinamic/Assets/JS/facturalo-ayuda.js', 11);
+        }
     }
 
     // lo técnico solo para el staff; el menú se filtra con la función flMenu

@@ -124,6 +124,13 @@
                                     <i class="fa-solid fa-search me-1" aria-hidden="true"></i>Buscar
                                 </a>
                             </li>
+                            {% if flAyuda() %}
+                                <li class="nav-item">
+                                    <a class="nav-link{{ template == 'Ayuda.html.twig' ? ' active' : '' }}" href="Ayuda" id="menuIconAyuda">
+                                        <i class="fa-solid fa-circle-question me-1" aria-hidden="true"></i>Ayuda
+                                    </a>
+                                </li>
+                            {% endif %}
                             <li class="nav-item fl-cta">
                                 <a class="btn btn-primary btn-sm" href="EditFacturaCliente">
                                     <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Nueva factura
