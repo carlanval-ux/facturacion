@@ -161,9 +161,11 @@ $r = $resp($d, $ULIDS[0]);
 ok($r['status'] === 'succeeded' && $r['tenant_state'] === 'active', 'provision: succeeded/active', json_encode($r['error'] ?? null));
 ok(verify($r, ['m1' => KEY], 'resp') === null, 'la respuesta va firmada (dominio resp)');
 ok($names($r) === ['preflight:ok', 'bind:ok', 'provision:ok', 'bootstrap:ok', 'deploy:ok', 'plugins:ok', 'company:ok', 'ejercicio:ok', 'email:ok', 'entitlements:ok', 'verify:ok', 'admin:ok'], 'orden de pasos', implode(',', $names($r)));
-$pw = $r['result']['admin']['initial_password'] ?? '';
-ok(strlen($pw) === 20 && $r['result']['admin']['nick'] === 'ana.lopez', 'admin creado con clave inicial de 20 car.');
-ok(!str_contains(json_encode($h->log), $pw), 'la clave en claro no aparece en comandos ni SQL (solo hash)');
+$inv = $r['result']['admin']['invite_url'] ?? '';
+ok(array_key_exists('initial_password', $r['result']['admin']) && $r['result']['admin']['initial_password'] === null && $r['result']['admin']['nick'] === 'ana.lopez', 'admin creado y NO se devuelve ninguna contrasena');
+ok(preg_match('~^https://acme\.facturalo\.redtelecom\.app/RecuperarClave\?t=([a-f0-9]{64})$~', $inv, $mt) === 1, 'enlace de invitacion de un solo uso hacia el propio tenant');
+ok(!str_contains(json_encode($h->log), $mt[1] ?? 'x'), 'el token en claro no aparece en comandos ni SQL (solo su huella)');
+ok(count(array_filter($h->log, fn($l) => str_contains($l, 'INSERT INTO facturalo_reset_tokens'))) === 1, 'se guarda la huella del token');
 $cmds = array_values(array_filter($h->log, fn($l) => str_starts_with($l, 'exec /usr/local/sbin')));
 ok(count($cmds) === 3 && str_contains($cmds[0], 'fs-provision-tenant acme acme.facturalo.redtelecom.app /home/ploi/fs-releases/v1.tar.gz') && str_contains($cmds[1], 'fs-bootstrap-tenant acme') && str_contains($cmds[1], 'FS_EXTRA_PLUGINS') && str_contains($cmds[2], 'fs-deploy-release acme'), 'comandos de host en orden', implode(' | ', $cmds));
 $settings = array_filter($h->log, fn($l) => str_starts_with($l, 'sql fs_acme: INSERT INTO settings') && str_contains($l, "'facturalo'"));
@@ -171,7 +173,7 @@ ok(count($settings) === 7, '7 ajustes facturalo.modulos.* escritos', (string)cou
 ok(str_contains(implode("\n", $settings), '["modulos.impagos","1"') && str_contains(implode("\n", $settings), '["modulos.sepa","0"'), 'impagos=1, sepa=0');
 $bind = json_decode($h->files['/etc/fs/tenants/acme.master.json'], true);
 ok($bind['state'] === 'active' && $bind['tenant_id'] === '01JD00000000000000000000T1' && $bind['entitlements_serial'] === 1, 'registro slug<->tenant en active');
-ok(!str_contains((string)file_get_contents("$d/w/state/{$ULIDS[0]}.json"), $pw), 'la clave inicial se borra del estado tras entregarla');
+ok(!str_contains((string)file_get_contents("$d/w/state/{$ULIDS[0]}.json"), $mt[1] ?? 'x'), 'el token de invitacion se borra del estado tras entregarlo');
 // auditoria: cadena de hashes
 $lines = file("$d/w/audit.log", FILE_IGNORE_NEW_LINES);
 $prev = '';

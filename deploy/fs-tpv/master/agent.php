@@ -399,13 +399,19 @@ final class Agent
                 return ['detail' => 'HTTPS /login 200'];
             case 'admin':
                 $nick = owner_nick($x['req']['tenant']['admin_email']);
-                if ($h->sql($x['db'], 'SELECT nick FROM users WHERE nick = ?', [$nick])) {
-                    return ['detail' => 'usuario ya existia: no se toca', 'result' => ['admin' => ['nick' => $nick, 'initial_password' => null]]];
+                $existia = (bool)$h->sql($x['db'], 'SELECT nick FROM users WHERE nick = ?', [$nick]);
+                if (!$existia) {
+                    // Clave aleatoria que NADIE conoce ni se devuelve: el administrador la elige con el enlace de invitacion (RecuperarClave) o entra por SSO.
+                    $h->sql($x['db'], "INSERT INTO users (nick, password, email, admin, enabled, idempresa, codalmacen, langcode, homepage, level) VALUES (?, ?, ?, 1, 1, 1, '1', 'es_ES', 'Dashboard', 99)",
+                        [$nick, password_hash($this->randomPassword(), PASSWORD_DEFAULT), $x['req']['tenant']['admin_email']], true);
                 }
-                $pw = $this->randomPassword();
-                $h->sql($x['db'], "INSERT INTO users (nick, password, email, admin, enabled, idempresa, codalmacen, langcode, homepage, level) VALUES (?, ?, ?, 1, 1, 1, '1', 'es_ES', 'Dashboard', 99)",
-                    [$nick, password_hash($pw, PASSWORD_DEFAULT), $x['req']['tenant']['admin_email']], true);
-                return ['detail' => 'usuario administrador creado', 'result' => ['admin' => ['nick' => $nick, 'initial_password' => $pw]]];
+                // Enlace de invitacion de un solo uso (7 dias): solo su huella queda en la BD del tenant (mismo esquema que Facturalo/RecuperarClave). Un reintento emite uno nuevo.
+                $token = bin2hex(random_bytes(32));
+                $h->sql($x['db'], 'CREATE TABLE IF NOT EXISTS facturalo_reset_tokens (tokenhash VARCHAR(64) NOT NULL, nick VARCHAR(50) NOT NULL, expira INT NOT NULL, PRIMARY KEY (tokenhash))');
+                $h->sql($x['db'], 'DELETE FROM facturalo_reset_tokens WHERE nick = ?', [$nick]);
+                $h->sql($x['db'], 'INSERT INTO facturalo_reset_tokens (tokenhash, nick, expira) VALUES (?, ?, ?)', [hash('sha256', $token), $nick, $this->now() + 7 * 86400], true);
+                return ['detail' => $existia ? 'usuario ya existia: nuevo enlace de invitacion' : 'usuario administrador creado con enlace de invitacion',
+                    'result' => ['admin' => ['nick' => $nick, 'initial_password' => null, 'invite_url' => "https://{$x['host']}/RecuperarClave?t=$token"]]];
             case 'suspend':
             case 'reactivate':
                 return $this->setSuspended($x, $name === 'suspend');
@@ -760,7 +766,7 @@ final class Agent
         rename($tmp, "$dir/$id.json");
         $this->audit($id, $status, ['action' => $req['action'] ?? null, 'tenant' => $req['tenant']['slug'] ?? ($req['tenant']['id'] ?? null),
             'by' => $req['requested_by'] ?? null, 'error' => $error['code'] ?? null, 'step' => $error['step'] ?? null]);
-        if ($status === 'succeeded' && !empty($result['admin']['initial_password'])) {
+        if ($status === 'succeeded' && !empty($result['admin']['invite_url'])) {
             $this->wipeSecret($id);                        // la contrasena ya solo existe en la respuesta
         }
         @unlink($file);
@@ -769,8 +775,8 @@ final class Agent
     private function wipeSecret(string $id): void
     {
         $st = $this->readJson($this->d('work') . "/state/$id.json");
-        if ($st && isset($st['steps']['admin']['result']['admin']['initial_password'])) {
-            $st['steps']['admin']['result']['admin']['initial_password'] = '[entregada]';
+        if ($st && isset($st['steps']['admin']['result']['admin']['invite_url'])) {
+            $st['steps']['admin']['result']['admin']['invite_url'] = '[entregada]';
             $this->saveState($id, $st);
         }
     }
