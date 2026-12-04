@@ -21,5 +21,6 @@
   "starting-cron": "Starting Facturizate cron execution...",
   "telemetry-data-to-send": "Registered installations periodically notify the version of Facturizate, PHP, country, language and list of plugins.",
   "updates-available-p": "There are updates available for Facturizate. Please click on the updater and download the new version. Updates fix bugs and add new features.",
-  "fecha-factura-futura": "An invoice cannot be issued with a date later than today (%fecha%). Fix the date so the invoice numbering and sequence are not altered."
+  "fecha-factura-futura": "An invoice cannot be issued with a date later than today (%fecha%). Fix the date so the invoice numbering and sequence are not altered.",
+  "serie-type-help": "Blank = standard (ordinary) series. Choose Simplified or Rectifying only if you need it."
 }

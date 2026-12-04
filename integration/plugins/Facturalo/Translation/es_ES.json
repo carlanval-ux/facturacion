@@ -21,5 +21,6 @@
   "starting-cron": "Iniciando cron de Facturizate...",
   "telemetry-data-to-send": "Las instalaciones registradas notifican periódicamente la versión de Facturizate, PHP, país, idioma y listado de plugins.",
   "updates-available-p": "Hay actualizaciones disponibles de Facturizate. Por favor, haz clic en el actualizador y descarga la nueva versión. Las actualizaciones corrigen fallos y añaden nuevas funciones.",
-  "fecha-factura-futura": "No se puede emitir una factura con fecha posterior a hoy (%fecha%). Corrige la fecha para no alterar la numeración y la secuencia de las facturas."
+  "fecha-factura-futura": "No se puede emitir una factura con fecha posterior a hoy (%fecha%). Corrige la fecha para no alterar la numeración y la secuencia de las facturas.",
+  "serie-type-help": "En blanco = serie normal (ordinaria). Elige Simplificada o Rectificativa solo si la necesitas."
 }
