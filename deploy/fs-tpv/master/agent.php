@@ -756,6 +756,7 @@ final class Agent
         $tmp = "$dir/.$id.json.tmp";
         file_put_contents($tmp, json_encode($resp, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
         chmod($tmp, 0640);
+        @chgrp($tmp, 'fs-master');   // el panel entra por SFTP como fs-master: sin este grupo no puede leer la respuesta (Permission denied)
         rename($tmp, "$dir/$id.json");
         $this->audit($id, $status, ['action' => $req['action'] ?? null, 'tenant' => $req['tenant']['slug'] ?? ($req['tenant']['id'] ?? null),
             'by' => $req['requested_by'] ?? null, 'error' => $error['code'] ?? null, 'step' => $error['step'] ?? null]);
