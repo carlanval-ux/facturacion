@@ -89,7 +89,7 @@ class SimHost implements Host
     public array $sqlRows = [];
     public array $ejercicios = [['codejercicio' => '2026', 'fechainicio' => '2026-01-01', 'fechafin' => '2026-12-31', 'longsubcuenta' => 10]];
     public array $planBase = [['codejercicio' => '2026']];
-    public array $emailRow = [['em' => 'noreply@x.example', 'host' => 'smtp.x.example', 'pw' => 's']];
+    public array $emailRow = [];   // el tenant nace SIN correo: lo configura el cliente
 
     public function exec(array $argv, array $env = [], int $timeout = 900): array
     {
@@ -191,7 +191,6 @@ final class Agent
         'server_ip' => '151.80.149.132',
         'releases' => '/home/ploi/fs-releases',         // <tag>.tar.gz + <tag>.tar.gz.sha256
         'default_release' => '/etc/fs-master/default-release', // fichero con la etiqueta por defecto
-        'email_template' => '/etc/fs-master/email-template.json',   // grupo de ajustes `email` de FS (SMTP noreply); root 600, nunca en peticiones ni logs
         'tenants' => '/etc/fs/tenants', 'base' => '/srv/fs', 'suspend_dir' => '/etc/fs/suspend',
         'protected' => ['redtelecom', 'teleco-test', 'carlos'], // nunca se tocan (existian antes del agente)
         'sbin' => '/usr/local/sbin',
@@ -350,7 +349,6 @@ final class Agent
                 }
                 if ($x['req']['action'] === 'provision') {
                     $tar();
-                    $this->emailTemplate();
                 }
                 return ['detail' => 'dns y artefacto ok'];
             case 'bind':
@@ -392,8 +390,6 @@ final class Agent
                 return ['detail' => 'datos de la empresa cargados'];
             case 'ejercicio':
                 return $this->applyEjercicio($x);
-            case 'email':
-                return $this->applyEmail($x);
             case 'entitlements':
                 return $this->applyEntitlements($x, $bind);
             case 'verify':
@@ -599,41 +595,11 @@ final class Agent
             'result' => ['ejercicios' => ['creados' => $made, 'existentes' => $plan['existentes'], 'plan_copiado' => $made && $base ? true : false]]];
     }
 
-    /** Lee y valida la plantilla de correo (fichero de root). Los errores no incluyen valores. */
-    private function emailTemplate(): array
-    {
-        $raw = $this->h->read($this->d('email_template'));
-        if ($raw === null) {
-            throw new StepFailed('EMAIL_TEMPLATE_MISSING', 'falta ' . $this->d('email_template') . ' (grupo de ajustes email de FS, root 600)');
-        }
-        if ($e = email_template_errors($raw)) {
-            throw new StepFailed('EMAIL_TEMPLATE_INVALID', implode('; ', $e));
-        }
-        return json_decode($raw, true);
-    }
-
     /** Misma condicion que NewMail::canSendMail() de FS: email, host y password no vacios en settings(email). */
     private function emailConfigured(string $db): bool
     {
         $r = $this->h->sql($db, "SELECT JSON_UNQUOTE(JSON_EXTRACT(properties, '$.email')) AS em, JSON_UNQUOTE(JSON_EXTRACT(properties, '$.host')) AS host, JSON_UNQUOTE(JSON_EXTRACT(properties, '$.password')) AS pw FROM settings WHERE name = 'email'");
         return isset($r[0]) && (string)$r[0]['em'] !== '' && (string)$r[0]['host'] !== '' && (string)$r[0]['pw'] !== '';
-    }
-
-    private function applyEmail(array $x): array
-    {
-        $t = $this->emailTemplate();
-        $this->h->sql($x['db'], "INSERT INTO settings (name, properties) VALUES ('email', ?) ON DUPLICATE KEY UPDATE properties = JSON_MERGE_PATCH(COALESCE(properties, '{}'), ?)", [json_encode($t), json_encode($t)], true);
-        $this->clearCache($x['slug']);                 // tools-settings.cache oculta el cambio
-        if (!$this->emailConfigured($x['db'])) {
-            throw new StepFailed('EMAIL_NOT_CONFIGURED', 'tras aplicar la plantilla settings(email) sigue sin email, host o password');
-        }
-        $host = (string)$t['host'];
-        $port = (string)((int)($t['port'] ?? 587) ?: 587);
-        [$c] = $this->h->exec(['timeout', '8', 'bash', '-c', 'exec 3<>/dev/tcp/$1/$2', '_', $host, $port]);
-        if ($c !== 0) {
-            throw new StepFailed('EMAIL_SMTP_UNREACHABLE', "no se conecta al servidor SMTP $host:$port", true);
-        }
-        return ['detail' => "correo configurado y SMTP $host:$port alcanzable", 'result' => ['email_configured' => true]];
     }
 
     private function setSuspended(array $x, bool $on): array

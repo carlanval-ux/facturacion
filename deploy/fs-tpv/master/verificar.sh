@@ -26,7 +26,6 @@ OTHER="$(sshd -T -C user=ploi,host=x,addr=127.0.0.1 2>/dev/null)"
 grep -qi '^chrootdirectory none' <<<"$OTHER" && ok "sshd: ploi NO afectado por el Match" || ko "sshd: el Match afecta a otros usuarios"
 else info "sshd sin configurar para fs-master (opt-in CONFIGURAR_SSHD=1; pendiente hasta que exista el panel)"; fi
 if systemctl is-enabled fs-master-agent.timer >/dev/null 2>&1; then info "temporizador ACTIVADO"; else ok "temporizador sin activar (esperado antes del OK)"; fi
-if [[ "$(stat -c '%U:%a' /etc/fs-master/email-template.json 2>/dev/null)" == "root:600" ]]; then ok "plantilla de correo /etc/fs-master/email-template.json root 600"; else ko "falta /etc/fs-master/email-template.json (root 600): sin ella provision falla en preflight"; fi
 [[ "$(stat -c '%U:%a' /var/log/fs-master 2>/dev/null)" == "root:700" ]] && ok "/var/log/fs-master root 700 (salida completa de scripts fallidos)" || ko "falta /var/log/fs-master (root 700): repetir instalar-todo.sh"
 [[ "$(stat -c '%U:%a' /usr/local/sbin/fs-enable-plugins 2>/dev/null)" == "root:750" ]] && ok "fs-enable-plugins instalado (paso plugins)" || ko "falta /usr/local/sbin/fs-enable-plugins (root 750): repetir instalar-todo.sh"
 if [[ -e /etc/ssh/fs-master.authorized_keys ]]; then runuser -u fs-master -- test -r /etc/ssh/fs-master.authorized_keys && ok "fs-master puede leer /etc/ssh/fs-master.authorized_keys (sshd lo lee como ese usuario)" || ko "fs-master NO puede leer su authorized_keys: sshd rechazara su clave"; fi
