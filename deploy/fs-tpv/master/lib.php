@@ -19,7 +19,7 @@ const MODULE_PLUGINS = [
 ];
 const RESERVED_SLUGS = [
     'master', 'www', 'api', 'admin', 'mail', 'smtp', 'imap', 'ftp', 'ns1', 'ns2', 'app', 'panel', 'portal', 'status', 'staging',
-    'test', 'demo', 'motor', 'facturalo', 'teleco', 'clarto', 'redtelecom', 'tpv', 'root', 'localhost', 'default', 'cdn', 'static',
+    'test', 'demo', 'motor', 'facturalo', 'teleco', 'clarto', 'tpv', 'root', 'localhost', 'default', 'cdn', 'static',
     'assets', 'dev', 'prod', 'backup', 'dns', 'vpn', 'git', 'ci', 'support', 'soporte', 'billing', 'ploi',
 ];
 

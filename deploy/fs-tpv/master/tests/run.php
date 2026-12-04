@@ -28,7 +28,7 @@ $ULIDS = ['01JD0000000000000000000001', '01JD0000000000000000000002', '01JD00000
 foreach (['acme', 'a1', 'mi-gestoria', 'x' . str_repeat('a', 26) . 'z'] as $s) {
     ok(slug_error($s) === null, "slug valido $s");
 }
-foreach (['a', '-ab', 'ab-', 'A', 'a_b', 'a.b', 'a b', '', str_repeat('a', 29), 'a--b', 'xn--abc', 'master', 'www', 'redtelecom', 'motor', 'teleco-test', 'fs-x', '../x', "a\nb", 'ab;rm'] as $s) {
+foreach (['a', '-ab', 'ab-', 'A', 'a_b', 'a.b', 'a b', '', str_repeat('a', 29), 'a--b', 'xn--abc', 'master', 'www', 'motor', 'teleco-test', 'fs-x', '../x', "a\nb", 'ab;rm'] as $s) {
     ok(slug_error($s) !== null, 'slug rechazado ' . json_encode($s));
 }
 ok(slug_error(5) !== null && slug_error(null) !== null, 'slug no cadena');
