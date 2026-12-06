@@ -22,10 +22,18 @@
     } catch { return { ok: false, status: 0, d: null }; }
   };
 
-  // Markdown mínimo del manual: párrafos, listas, negrita y titulares; nada de HTML ni enlaces ni imágenes.
+  // Markdown mínimo del manual: párrafos, listas, negrita, titulares y enlaces INTERNOS [texto](NombreDePantalla[?x=y]); nada de HTML ni imágenes ni URLs.
+  // Solo se admite el nombre de un controlador del programa (sin barras ni esquema): cualquier otra cosa se pinta como texto.
+  const RUTA = /^[A-Z][A-Za-z]{2,40}(\?[A-Za-z0-9_=&.-]{0,80})?$/;
   const inline = (t) => {
     const out = []; let i = 0;
-    for (const m of t.matchAll(/\*\*([^*]+)\*\*/g)) { out.push(t.slice(i, m.index), h('strong', {}, m[1])); i = m.index + m[0].length; }
+    for (const m of t.matchAll(/\*\*([^*]+)\*\*|\[([^\]\n]{1,80})\]\(([^)\s]{1,140})\)/g)) {
+      out.push(t.slice(i, m.index));
+      if (m[1] !== undefined) out.push(h('strong', {}, m[1]));
+      else if (RUTA.test(m[3])) out.push(h('a', { href: m[3], class: 'fl-ayuda-ir' }, m[2]));
+      else out.push(m[2]);
+      i = m.index + m[0].length;
+    }
     out.push(t.slice(i)); return out;
   };
   const markdown = (md) => {
@@ -72,7 +80,7 @@
       if (!r.ok || !r.d) { burbuja('bot', sinAyuda()); return; }
       const d = r.d;
       if (d.modo === 'ia' && d.respuesta) {
-        const b = burbuja('bot', h('p', {}, d.respuesta));
+        const b = burbuja('bot', markdown(d.respuesta));
         if ((d.fuentes || []).length) b.append(h('p', { class: 'fl-ayuda-fuentes' }, 'Más información: ', ...d.fuentes.flatMap((s, i) => [i ? ' · ' : '', enlaceSeccion(s)])));
       } else if ((d.resultados || []).length) {
         burbuja('bot', h('p', {}, 'Esto puede ayudarte:'), h('ul', {}, d.resultados.map((s) => h('li', {}, enlaceSeccion(s)))));
