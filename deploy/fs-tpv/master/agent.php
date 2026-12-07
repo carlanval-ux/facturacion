@@ -78,6 +78,7 @@ final class RealHost implements Host
 /** Host simulado: memoria + registro de lo que se HARIA. $scripted: prefijo de comando => [codigo, salida] (para forzar fallos). */
 final class SimHost implements Host
 {
+    public const FAKE_API_KEY = 'fake0api0key0solo0para0pruebas'; // valor de prueba, no es una clave real
     public array $log = [];
     public array $files = [];
     public array $scripted = [];
@@ -105,7 +106,7 @@ final class SimHost implements Host
             $this->files["/etc/nginx/sites-available/fs-{$argv[1]}.conf"] = "server {\n    listen 80;\n    server_name {$argv[2]};\n}\n";
         }
         if (str_ends_with($argv[0], 'fs-bootstrap-tenant')) {
-            $this->files["/etc/fs/tenants/{$argv[1]}.secrets"] = 'FS_ADMIN=admin';
+            $this->files["/etc/fs/tenants/{$argv[1]}.secrets"] = "FS_ADMIN=admin\nFS_API_KEY=" . self::FAKE_API_KEY . "\n";
         }
         return [0, 'ok (simulado)'];
     }
@@ -274,6 +275,9 @@ final class Agent
             $this->finish($file, $id, $req, 'failed', $action === 'provision' ? 'error' : $state, $steps, ['rollback' => $rb],
                 ['step' => $name, 'code' => $e->codigo, 'message' => $e->getMessage(), 'retryable' => $e->reintentable]);
             return;
+        }
+        if (in_array($action, ['provision', 'status'], true) && ($api = $this->apiOf($slug))) {
+            $result['api'] = $api;                          // fuera de $done/state: la clave no se persiste en el trabajo del agente, solo viaja en la respuesta firmada
         }
         $next = $t['next'];
         if (in_array($action, ['provision', 'suspend', 'reactivate'], true)) {
@@ -500,6 +504,16 @@ final class Agent
             $r['release'] = basename(trim($rel));
         }
         return $r;
+    }
+
+    /** Contrato con la gestoria: result.api = {key, idempresa}. La clave es la FS_API_KEY que fs-bootstrap-tenant dejo en <slug>.secrets; la empresa del alta es siempre idempresa 1. */
+    private function apiOf(string $slug): ?array
+    {
+        $s = $this->h->read($this->d('tenants') . "/$slug.secrets");
+        if ($s === null || !preg_match('/^FS_API_KEY=(\S{8,200})$/m', $s, $m)) {
+            return null;
+        }
+        return ['key' => $m[1], 'idempresa' => 1];
     }
 
     private function removalList(string $slug, string $db): array
