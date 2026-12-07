@@ -153,6 +153,8 @@ ok(verify($r, ['m1' => KEY], 'resp') === null, 'la respuesta va firmada (dominio
 ok($names($r) === ['preflight:ok', 'bind:ok', 'provision:ok', 'bootstrap:ok', 'deploy:ok', 'company:ok', 'ejercicio:ok', 'email:ok', 'entitlements:ok', 'verify:ok', 'admin:ok'], 'orden de pasos', implode(',', $names($r)));
 $pw = $r['result']['admin']['initial_password'] ?? '';
 ok(strlen($pw) === 20 && $r['result']['admin']['nick'] === 'ana.lopez', 'admin creado con clave inicial de 20 car.');
+ok(($r['result']['api'] ?? null) === ['key' => SimHost::FAKE_API_KEY, 'idempresa' => 1], 'provision: result.api = {key, idempresa:1} (contrato de la gestoria)');
+ok(!str_contains(json_encode($h->log), SimHost::FAKE_API_KEY) && !str_contains((string)file_get_contents("$d/w/state/{$ULIDS[0]}.json"), SimHost::FAKE_API_KEY) && !str_contains((string)@file_get_contents("$d/w/audit.log"), SimHost::FAKE_API_KEY), 'la clave API no aparece en comandos, estado ni auditoria del agente');
 ok(!str_contains(json_encode($h->log), $pw), 'la clave en claro no aparece en comandos ni SQL (solo hash)');
 $cmds = array_values(array_filter($h->log, fn($l) => str_starts_with($l, 'exec /usr/local/sbin')));
 ok(count($cmds) === 3 && str_contains($cmds[0], 'fs-provision-tenant acme acme.facturalo.redtelecom.app /home/ploi/fs-releases/v1.tar.gz') && str_contains($cmds[1], 'fs-bootstrap-tenant acme') && str_contains($cmds[1], 'FS_EXTRA_PLUGINS') && str_contains($cmds[2], 'fs-deploy-release acme'), 'comandos de host en orden', implode(' | ', $cmds));
@@ -212,6 +214,7 @@ $drop($d, req('deprovision-dry-run', [], $ULIDS[8]));
 $n0 = count(array_filter($h->log, fn($l) => str_starts_with($l, 'remove ')));
 $a->runOnce();
 ok($resp($d, $ULIDS[7])['result']['state'] === 'active', 'status');
+ok(($resp($d, $ULIDS[7])['result']['api'] ?? null) === ['key' => SimHost::FAKE_API_KEY, 'idempresa' => 1] && verify($resp($d, $ULIDS[7]), ['m1' => KEY], 'resp') === null, 'status: result.api y respuesta firmada');
 $dr = $resp($d, $ULIDS[8]);
 ok($dr['status'] === 'succeeded' && count($dr['result']['would_remove']) >= 5 && count(array_filter($h->log, fn($l) => str_starts_with($l, 'remove '))) === $n0, 'deprovision: solo simulacion, no borra nada');
 ok(!array_filter($h->log, fn($l) => preg_match('/userdel|rm -rf|DROP |rmdir/', $l)), 'ningun comando destructivo en todo el log');
