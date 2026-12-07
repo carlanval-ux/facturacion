@@ -49,9 +49,10 @@ final class Init extends InitClass
             // sin base de datos aun: sin ayuda hasta la siguiente peticion
         }
         Html::addFunction(new TwigFunction('flAyuda', fn() => $activa));
-        if ($activa) {
-            AssetManager::addJs(Tools::config('route') . '/Dinamic/Assets/JS/facturalo-ayuda.js', 11);
-        }
+        // el script lo pinta la plantilla del menu (MenuTemplate) y no AssetManager: en tenants reales (plug19) AssetManager no lo emitia aunque la ayuda estuviera activa
+        $js = Tools::config('route') . '/Dinamic/Assets/JS/facturalo-ayuda.js';
+        $v = (int)@filemtime(Tools::folder('Dinamic', 'Assets', 'JS', 'facturalo-ayuda.js'));
+        Html::addFunction(new TwigFunction('flAyudaJs', fn() => $js . '?v=' . $v));
     }
 
     // lo técnico solo para el staff; el menú se filtra con la función flMenu

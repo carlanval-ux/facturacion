@@ -125,6 +125,7 @@
                                 </a>
                             </li>
                             {% if flAyuda() %}
+                                <script src="{{ flAyudaJs() }}" defer></script>
                                 <li class="nav-item">
                                     <a class="nav-link{{ template == 'Ayuda.html.twig' ? ' active' : '' }}" href="Ayuda" id="menuIconAyuda">
                                         <i class="fa-solid fa-circle-question me-1" aria-hidden="true"></i>Ayuda
