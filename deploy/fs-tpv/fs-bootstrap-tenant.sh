@@ -37,6 +37,8 @@ INSERT INTO api_access (idapikey, resource, allowget, allowpost, allowput, allow
  (@id,'clientes',1,1,1,0),(@id,'facturaclientes',1,0,0,0),(@id,'telecoFacturaCliente',0,1,0,0),
  (@id,'crearFacturaRectificativaCliente',0,1,0,0),(@id,'pagarFacturaCliente',0,1,0,0),(@id,'exportarFacturaCliente',1,0,0,0),(@id,'productos',1,1,1,0);
 SQL
+# lectura para la sincronizacion de la gestoria (lineas, recibos, pagos, proveedores, series, cambios)
+{ echo "SET @id = (SELECT id FROM api_keys WHERE description = 'teleco-bridge' LIMIT 1);"; cat /usr/local/share/fs/fs-api-access-sync.sql; } | mysql -uroot "$DB"
 rm -rf "$BASE"/shared/MyFiles/Tmp/FileCache/* 2>/dev/null || true       # FS cachea ajustes y api_keys
 [[ -d "/etc/letsencrypt/live/fs-$SLUG" ]] || certbot --nginx -d "$DOMAIN" --cert-name "fs-$SLUG" --non-interactive --agree-tos --register-unsafely-without-email --redirect >&2 || echo "AVISO: TLS no emitido (DNS/80 abierto?)" >&2
 [[ -n "${SUDO_USER:-}" && -d "/home/$SUDO_USER/fs-install" ]] && install -m 600 -o "$SUDO_USER" "$SEC" "/home/$SUDO_USER/fs-install/$SLUG.secrets"   # copia para quien lanza el script con sudo

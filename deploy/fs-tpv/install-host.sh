@@ -7,6 +7,9 @@ D="$(cd "$(dirname "$0")" && pwd)"; DEPLOY_USER="${FS_DEPLOY_USER:-ploi}"
 install -m 750 -o root -g root "$D/provision-fs-tenant.sh" /usr/local/sbin/fs-provision-tenant
 install -m 750 -o root -g root "$D/fs-deploy-release.sh"   /usr/local/sbin/fs-deploy-release
 install -m 750 -o root -g root "$D/fs-bootstrap-tenant.sh"  /usr/local/sbin/fs-bootstrap-tenant
+install -d -m 755 /usr/local/share/fs
+install -m 640 -o root -g root "$D/fs-api-access-sync.sql" /usr/local/share/fs/fs-api-access-sync.sql
+install -m 750 -o root -g root "$D/fs-api-access-sync.sh" /usr/local/sbin/fs-api-access-sync
 install -d -m 750 -o "$DEPLOY_USER" -g "$DEPLOY_USER" "/home/$DEPLOY_USER/fs-releases"
 f=/etc/sudoers.d/fs-deploy
 printf '%s ALL=(root) NOPASSWD: /usr/local/sbin/fs-provision-tenant, /usr/local/sbin/fs-deploy-release, /usr/local/sbin/fs-bootstrap-tenant\n' "$DEPLOY_USER" > "$f.tmp"
