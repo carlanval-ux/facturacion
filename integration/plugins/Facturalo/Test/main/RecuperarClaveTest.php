@@ -41,11 +41,11 @@ final class RecuperarClaveTest extends TestCase
     public function testCorreoDeSistemaUsaElBuzonNoreplyDelPool(): void
     {
         putenv('FACTURALO_SMTP_USER');
-        putenv('FACTURALO_SMTP_PASS');
+        putenv('FACTURALO_SMTP_PASS_B64');
         $this->assertFalse(CorreoSistema::configurado());
 
         putenv('FACTURALO_SMTP_USER=noreply@facturizate.com');
-        putenv('FACTURALO_SMTP_PASS=clave-de-prueba');
+        putenv('FACTURALO_SMTP_PASS_B64=' . base64_encode('cl$ave"deprueba'));
         try {
             $this->assertTrue(CorreoSistema::configurado());
             $mail = CorreoSistema::create();
@@ -53,7 +53,7 @@ final class RecuperarClaveTest extends TestCase
             $this->assertTrue($mail->canSendMail());
         } finally {
             putenv('FACTURALO_SMTP_USER');
-            putenv('FACTURALO_SMTP_PASS');
+            putenv('FACTURALO_SMTP_PASS_B64');
         }
     }
 }

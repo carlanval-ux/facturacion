@@ -11,9 +11,16 @@ use FacturaScripts\Core\Tools;
  */
 class CorreoSistema extends NewMail
 {
+    /** La clave va en base64 en el pool (así admite cualquier carácter, p. ej. $ o comillas). */
+    protected static function clave(): string
+    {
+        $b = base64_decode((string)getenv('FACTURALO_SMTP_PASS_B64'), true);
+        return false === $b ? '' : $b;
+    }
+
     public static function configurado(): bool
     {
-        return '' !== (string)getenv('FACTURALO_SMTP_USER') && '' !== (string)getenv('FACTURALO_SMTP_PASS');
+        return '' !== (string)getenv('FACTURALO_SMTP_USER') && '' !== static::clave();
     }
 
     public function __construct()
@@ -32,7 +39,7 @@ class CorreoSistema extends NewMail
         $this->mail->SMTPAuth = true;
         $this->mail->AuthType = '';
         $this->mail->Username = $user;
-        $this->mail->Password = (string)getenv('FACTURALO_SMTP_PASS');
+        $this->mail->Password = static::clave();
         $this->lowsecure = false;
         $this->mail->clearCCs();
         $this->mail->clearBCCs();
