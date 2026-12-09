@@ -45,6 +45,7 @@ fi
 
 # 4) pool PHP-FPM propio, encerrado en su arbol
 SSO_ENV=""; [[ -r /etc/fs/sso.secret ]] && SSO_ENV="env[FACTURALO_SSO_SECRET] = $(head -c 200 /etc/fs/sso.secret)"   # secreto SSO con Teleco (set-sso-secret.sh)
+SMTP_ENV=""; [[ -r /etc/fs/smtp-sistema.pool ]] && SMTP_ENV="$(cat /etc/fs/smtp-sistema.pool)"   # correo de sistema noreply (set-smtp-sistema.sh)
 cat > "$POOL" <<EOF
 [fs-$SLUG]
 user = $U
@@ -67,8 +68,9 @@ php_admin_flag[display_errors] = off
 php_admin_value[error_reporting] = E_ALL & ~E_DEPRECATED
 php_admin_flag[log_errors] = on
 ${SSO_ENV}
+${SMTP_ENV}
 EOF
-[[ -n "$SSO_ENV" ]] && chmod 640 "$POOL"   # lleva el secreto SSO: solo root
+[[ -n "$SSO_ENV$SMTP_ENV" ]] && chmod 640 "$POOL"   # lleva el secreto SSO: solo root
 [[ -f "$POOL" ]] && CREATED+=("pool:$POOL")
 
 # 5) vhost: la API de FS (/api/3) se expone solo a Teleco; el panel de FS, no (acceso por la UI de Teleco)

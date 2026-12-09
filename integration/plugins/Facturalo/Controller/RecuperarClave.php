@@ -5,7 +5,6 @@ use FacturaScripts\Core\Contract\ControllerInterface;
 use FacturaScripts\Core\Controller\Login;
 use FacturaScripts\Core\Html;
 use FacturaScripts\Core\Lib\Email\ButtonBlock;
-use FacturaScripts\Core\Lib\Email\NewMail;
 use FacturaScripts\Core\Lib\Email\TextBlock;
 use FacturaScripts\Core\Lib\MultiRequestProtection;
 use FacturaScripts\Core\Request;
@@ -14,6 +13,7 @@ use FacturaScripts\Core\Tools;
 use FacturaScripts\Core\Where;
 use FacturaScripts\Dinamic\Model\EmailSent;
 use FacturaScripts\Dinamic\Model\User;
+use FacturaScripts\Plugins\Facturalo\Lib\CorreoSistema;
 use FacturaScripts\Plugins\Facturalo\Model\FacturaloResetToken;
 
 /**
@@ -151,7 +151,7 @@ class RecuperarClave implements ControllerInterface
         $row->expira = time() + self::TOKEN_TTL;
         $row->save();
 
-        $mail = NewMail::create()
+        $mail = CorreoSistema::create()
             ->to($user->email)
             ->subject('Recupera tu acceso a Facturizate')
             ->addMainBlock(new TextBlock('Hemos recibido una solicitud para restablecer la contraseña de tu cuenta en Facturizate. '

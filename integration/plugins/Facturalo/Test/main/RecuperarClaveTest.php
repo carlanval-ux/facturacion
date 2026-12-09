@@ -2,6 +2,7 @@
 namespace FacturaScripts\Test\Plugins;
 
 use FacturaScripts\Plugins\Facturalo\Controller\RecuperarClave;
+use FacturaScripts\Plugins\Facturalo\Lib\CorreoSistema;
 use FacturaScripts\Plugins\Facturalo\Model\FacturaloResetToken;
 use PHPUnit\Framework\TestCase;
 
@@ -35,5 +36,24 @@ final class RecuperarClaveTest extends TestCase
 
         $this->assertNull(RecuperarClave::findToken($token));
         $this->assertFalse((new FacturaloResetToken())->load($row->tokenhash));
+    }
+
+    public function testCorreoDeSistemaUsaElBuzonNoreplyDelPool(): void
+    {
+        putenv('FACTURALO_SMTP_USER');
+        putenv('FACTURALO_SMTP_PASS');
+        $this->assertFalse(CorreoSistema::configurado());
+
+        putenv('FACTURALO_SMTP_USER=noreply@facturizate.com');
+        putenv('FACTURALO_SMTP_PASS=clave-de-prueba');
+        try {
+            $this->assertTrue(CorreoSistema::configurado());
+            $mail = CorreoSistema::create();
+            $this->assertSame('noreply@facturizate.com', $mail->fromEmail);
+            $this->assertTrue($mail->canSendMail());
+        } finally {
+            putenv('FACTURALO_SMTP_USER');
+            putenv('FACTURALO_SMTP_PASS');
+        }
     }
 }
