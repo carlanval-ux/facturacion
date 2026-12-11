@@ -1,7 +1,7 @@
 {
     "auto-invoice-emails": "Envío auto de facturas",
     "invoice-email-sending": "Envío de facturas por email",
-    "from-date": "No enviar facturas anteriores a",
+    "autoenvio-from-date": "No enviar facturas anteriores a",
     "max-emails-per-run": "Máx. emails por ejecución",
     "include-rectified-invoices": "Incluir rectificativas",
     "bcc-email": "Copia oculta (CCO)",

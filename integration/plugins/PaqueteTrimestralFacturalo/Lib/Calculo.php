@@ -11,7 +11,7 @@ final class Calculo
     const SCHEMA = 'facturalo.paquete-trimestral';
     const VERSION = 1;
     const UMBRAL_347 = 3005.06;
-    const AVISO_LEGAL = 'Cifras orientativas calculadas con los datos de Facturalo; no constituyen una presentación ante la Agencia Tributaria.';
+    const AVISO_LEGAL = 'Cifras orientativas calculadas con los datos de Facturizate; no constituyen una presentación ante la Agencia Tributaria.';
 
     const NO_SUJETA = ['ES_7', 'ES_14', 'ES_68_70', 'ES_OTHER_NOT_SUBJECT'];
     const ISP = ['ES_84'];

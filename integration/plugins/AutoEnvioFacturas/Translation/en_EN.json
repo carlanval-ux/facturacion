@@ -1,7 +1,7 @@
 {
     "auto-invoice-emails": "Auto invoice emails",
     "invoice-email-sending": "Send invoices by email",
-    "from-date": "Don't send invoices before",
+    "autoenvio-from-date": "Don't send invoices before",
     "max-emails-per-run": "Max emails per run",
     "include-rectified-invoices": "Include rectified invoices",
     "bcc-email": "Blind copy (BCC)",

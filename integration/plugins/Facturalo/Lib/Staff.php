@@ -103,16 +103,30 @@ final class Staff
     }
 
     /** Copia del menú sin las páginas técnicas, salvo para el staff. */
+    /** Páginas de módulos de pago (minúsculas) y la clave del módulo: sin módulo contratado no se ofrecen en el menú. */
+    const PAGINAS_MODULO = ['listanticipo' => 'anticipos', 'listremesasepa' => 'sepa', 'listcobroregistro' => 'cobros'];
+
+    /** Misma regla que ModuloActivo de los plugins: sin valor = activo (modo pruebas). */
+    private static function paginaSinModulo(string $name): bool
+    {
+        $clave = self::PAGINAS_MODULO[strtolower($name)] ?? null;
+        if (null === $clave) {
+            return false;
+        }
+        $v = Tools::settings('facturalo', 'modulos.' . $clave, null);
+        return null !== $v && '' !== $v && in_array(strtolower((string)$v), ['0', 'false', 'no', 'off'], true);
+    }
+
     public static function filterMenu(MenuItem $item): MenuItem
     {
         $user = self::sessionUser();
-        if (null !== $user && self::isStaff($user->nick)) {
-            return $item;
-        }
+        $staff = null !== $user && self::isStaff($user->nick);
         $copy = clone $item;
         $copy->menu = [];
         foreach ($item->menu as $key => $child) {
-            if (in_array(strtolower($child->name), self::BLOCKED, true) || 'plataformastaff' === strtolower($child->name)) {
+            // la tabla pages solo se sincroniza al desplegar: si se apaga un módulo después, el menú seguiría mostrándolo
+            if (self::paginaSinModulo($child->name)
+                || (false === $staff && (in_array(strtolower($child->name), self::BLOCKED, true) || 'plataformastaff' === strtolower($child->name)))) {
                 continue;
             }
             $copy->menu[$key] = empty($child->menu) ? $child : self::filterMenu($child);

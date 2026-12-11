@@ -47,4 +47,20 @@ final class StaffTest extends TestCase
         $this->assertArrayNotHasKey('AdminPlugins', $filtrado->menu);
         $this->assertArrayHasKey('ListSerie', $filtrado->menu);
     }
+
+    public function testMenuOcultaPaginasDeModulosNoContratados(): void
+    {
+        $menu = new MenuItem('sales', 'Ventas', '#');
+        $menu->menu['ListAnticipo'] = new MenuItem('ListAnticipo', 'Anticipos', 'ListAnticipo');
+        $menu->menu['ListSerie'] = new MenuItem('ListSerie', 'Series', 'ListSerie');
+        try {
+            Tools::settingsSet('facturalo', 'modulos.anticipos', '0');
+            $this->assertArrayNotHasKey('ListAnticipo', Staff::filterMenu($menu)->menu);
+            Tools::settingsSet('facturalo', 'modulos.anticipos', '1');
+            $this->assertArrayHasKey('ListAnticipo', Staff::filterMenu($menu)->menu);
+        } finally {
+            Tools::settingsSet('facturalo', 'modulos.anticipos', '');
+        }
+        $this->assertArrayHasKey('ListSerie', Staff::filterMenu($menu)->menu);
+    }
 }

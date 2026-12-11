@@ -1,6 +1,6 @@
 # PaqueteTrimestralFacturalo
 
-Módulo comercial de Facturalo (clave `trimestral`, 5 €/mes): da al cliente y a su gestoría las **cifras del periodo**. **No presenta nada ante la Agencia Tributaria.** En pantalla y en cada documento figura: *«Cifras orientativas calculadas con los datos de Facturalo; no constituyen una presentación ante la Agencia Tributaria.»*
+Módulo comercial de Facturalo (clave `trimestral`, 5 €/mes): da al cliente y a su gestoría las **cifras del periodo**. **No presenta nada ante la Agencia Tributaria.** En pantalla y en cada documento figura: *«Cifras orientativas calculadas con los datos de Facturizate; no constituyen una presentación ante la Agencia Tributaria.»*
 
 Código propio (clean-room): solo normativa pública y cálculos sobre los modelos de facturas. No usa ni lee los plugins Modelo303/111/115/130/347/349 ni FSReports/ExtendedReport.
 
