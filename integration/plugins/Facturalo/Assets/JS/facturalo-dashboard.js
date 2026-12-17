@@ -6,7 +6,7 @@
     if (!root || typeof Chart === 'undefined') { return; }
 
     function eur(v, cur, compact, decimals) {
-        try { return new Intl.NumberFormat('es-ES', {style: 'currency', currency: cur || 'EUR', maximumFractionDigits: decimals || 0, notation: compact ? 'compact' : 'standard'}).format(v); }
+        try { return new Intl.NumberFormat('es-ES', {style: 'currency', currency: cur || 'EUR', maximumFractionDigits: decimals || (compact ? 1 : 0), notation: compact ? 'compact' : 'standard'}).format(v); }
         catch (e) { return Math.round(v) + ' ' + cur; }
     }
     function el(id) { return document.getElementById(id); }
@@ -36,7 +36,8 @@
         ['purchases', 'Compras', 'border-danger'],
         ['vatOut', 'IVA repercutido', 'border-primary'],
         ['vatIn', 'IVA soportado', 'border-secondary'],
-        ['vatResult', 'Resultado IVA', 'border-warning']
+        ['vatResult', 'Resultado IVA', 'border-warning'],
+        ['newCustomers', 'Nuevos clientes', 'border-info', true]
     ];
     Chart.defaults.global.defaultFontFamily = getComputedStyle(document.body).fontFamily;
     Chart.defaults.global.defaultFontColor = INK;
@@ -54,6 +55,7 @@
         var cur = d.currency, names = NOMBRE[d.period];
         BOXES.forEach(function (b) {
             var host = el('flBox-' + b[0]), t = d.totals[b[0]];
+            var fmt = function (v) { return b[3] ? new Intl.NumberFormat('es-ES').format(v) : eur(v, cur, false, 2); };
             if (!host) { return; }
             if (!t) { host.hidden = true; return; }
             host.hidden = false;
@@ -62,10 +64,10 @@
                 '<div class="d-flex justify-content-between align-items-start"><h2 class="h6 text-muted mb-2">' + b[1] + '</h2>' +
                 (change === null ? '' : '<span class="badge bg-light text-dark"><i class="fa-solid fa-arrow-' + (change >= 0 ? 'up' : 'down') + ' me-1" aria-hidden="true"></i>' +
                     new Intl.NumberFormat('es-ES', {maximumFractionDigits: 1}).format(Math.abs(change)) + '%</span>') +
-                '</div><div class="h4 mb-0' + (t.cur < 0 ? ' text-danger' : '') + '">' + eur(t.cur, cur, false, 2) + '</div>' +
+                '</div><div class="h4 mb-0' + (t.cur < 0 ? ' text-danger' : '') + '">' + fmt(t.cur) + '</div>' +
                 '<small class="text-muted">' + names[0] + '</small></div>' +
                 '<div class="card-footer bg-transparent d-flex justify-content-between"><small class="text-muted">' + names[1] + '</small>' +
-                '<small>' + eur(t.prev, cur, false, 2) + '</small></div></div>';
+                '<small>' + fmt(t.prev) + '</small></div></div>';
         });
     }
 

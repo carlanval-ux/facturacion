@@ -30,6 +30,7 @@ final class Init extends InitClass
         $this->loadExtension(new Extension\Model\Empresa());
         // usuarios: email único y límite user_limit al crear
         $this->loadExtension(new Extension\Model\User());
+        $this->loadExtension(new Extension\Controller\EditUser());
         $this->loadExtension(new Extension\Controller\ListEmpresa());
         // «Nueva cuenta» desde el desplegable de cuenta bancaria de Formas de pago
         $this->loadExtension(new Extension\Controller\EditFormaPago());

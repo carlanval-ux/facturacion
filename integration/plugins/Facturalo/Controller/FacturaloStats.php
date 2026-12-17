@@ -147,6 +147,15 @@ class FacturaloStats extends Controller
             ];
         }
 
+        // clientes nuevos del periodo (clientes no tiene idempresa; mismo criterio que el panel del Core)
+        if ($this->user->can('ListCliente') && false === $this->user->can('ListCliente', 'only-owner-data')) {
+            $count = function (string $a, string $b) use ($db): float {
+                return (float)($db->select('SELECT COUNT(*) AS n FROM clientes WHERE fechaalta >= ' . $db->var2str($a)
+                    . ' AND fechaalta < ' . $db->var2str($b))[0]['n'] ?? 0);
+            };
+            $totals['newCustomers'] = ['cur' => $count($from, $to), 'prev' => $count($prevFrom, $from)];
+        }
+
         // estado y top clientes del mismo periodo
         $today = date('Y-m-d');
         $period_sql = ' AND f.fecha >= ' . $db->var2str($from) . ' AND f.fecha < ' . $db->var2str($to);

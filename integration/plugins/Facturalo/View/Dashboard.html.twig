@@ -371,14 +371,9 @@
             </div>
         </div>
         <div class="row g-3 mb-3">
-            {% for box in ['sales', 'purchases', 'vatOut', 'vatIn', 'vatResult'] %}
+            {% for box in ['sales', 'purchases', 'vatOut', 'vatIn', 'vatResult', 'newCustomers'] %}
                 <div class="col-sm-6 col-xl" id="flBox-{{ box }}"></div>
             {% endfor %}
-            {% if fsc.stats['new-customers'] is defined %}
-                <div class="col-sm-6 col-xl">
-                    {{ _self.drawStatsBox(fsc, 'new-customers', 'border-info', false) }}
-                </div>
-            {% endif %}
         </div>
     {% else %}
     <div class="row g-3 mb-3">
