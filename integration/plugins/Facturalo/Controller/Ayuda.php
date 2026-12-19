@@ -17,6 +17,13 @@ class Ayuda extends Controller
         return $data;
     }
 
+    /** Sin fila en los roles el nucleo niega la pagina a los no administradores: la ayuda es para cualquier usuario con sesion. */
+    public function privateCore(&$response, $user, $permissions)
+    {
+        $permissions->allowAccess = true;
+        parent::privateCore($response, $user, $permissions);
+    }
+
     /** La ayuda solo se ofrece si el tenant esta ligado a su empresa en Teleco y tiene el secreto compartido. */
     public function disponible(): bool
     {
