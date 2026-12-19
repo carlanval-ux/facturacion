@@ -7,6 +7,7 @@ use FacturaScripts\Core\Template\InitClass;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Plugins\Facturalo\Lib\Defaults;
 use FacturaScripts\Plugins\Facturalo\Lib\LoginEmail;
+use FacturaScripts\Plugins\Facturalo\Lib\RolAdministracion;
 use FacturaScripts\Plugins\Facturalo\Lib\Staff;
 use FacturaScripts\Plugins\Facturalo\Lib\Sso;
 use Twig\TwigFunction;
@@ -89,6 +90,7 @@ final class Init extends InitClass
         }
         try {
             Defaults::apply();
+            RolAdministracion::apply();
         } catch (\Throwable $e) {
             // base de datos aun no instalada: se reintenta en la siguiente peticion
         }
