@@ -38,7 +38,7 @@ DELETE FROM api_keys WHERE description = 'teleco-bridge';
 INSERT INTO api_keys (apikey, creationdate, description, enabled, fullaccess, nick) VALUES ('$FS_API_KEY', CURDATE(), 'teleco-bridge', 1, 0, '$FS_ADMIN');
 SET @id = LAST_INSERT_ID();
 INSERT INTO api_access (idapikey, resource, allowget, allowpost, allowput, allowdelete) VALUES
- (@id,'clientes',1,1,1,0),(@id,'facturaclientes',1,0,0,0),(@id,'telecoFacturaCliente',0,1,0,0),
+ (@id,'clientes',1,1,1,0),(@id,'facturaclientes',1,0,0,0),(@id,'lineafacturaclientes',1,0,0,0),(@id,'telecoFacturaCliente',0,1,0,0),
  (@id,'crearFacturaRectificativaCliente',0,1,0,0),(@id,'pagarFacturaCliente',0,1,0,0),(@id,'exportarFacturaCliente',1,0,0,0),(@id,'productos',1,1,1,0);
 SQL
 rm -rf "$BASE"/shared/MyFiles/Tmp/FileCache/* 2>/dev/null || true       # FS cachea ajustes y api_keys
