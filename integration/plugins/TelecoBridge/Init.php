@@ -4,6 +4,7 @@ namespace FacturaScripts\Plugins\TelecoBridge;
 use FacturaScripts\Core\Controller\ApiRoot;
 use FacturaScripts\Core\Kernel;
 use FacturaScripts\Core\Template\InitClass;
+use FacturaScripts\Plugins\TelecoBridge\Lib\PermisosClave;
 
 class Init extends InitClass
 {
@@ -16,6 +17,11 @@ class Init extends InitClass
         Kernel::addRoute('/api/3/telecoRectificativaCliente', '\FacturaScripts\Dinamic\Controller\ApiTelecoRectificativaCliente');
         ApiRoot::addCustomResource('telecoPagarFacturaCliente');
         Kernel::addRoute('/api/3/telecoPagarFacturaCliente/*', '\FacturaScripts\Dinamic\Controller\ApiTelecoPagarFacturaCliente');
+        try {
+            PermisosClave::apply();
+        } catch (\Throwable $e) {
+            // sin base de datos aún: se reintenta en la siguiente petición
+        }
     }
 
     public function uninstall(): void
