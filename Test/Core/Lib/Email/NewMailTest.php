@@ -143,7 +143,7 @@ final class NewMailTest extends TestCase
         $this->assertEmpty($blocks, 'Hay bloques cuando no debería haber ninguno');
     }
 
-public function testPrepareMimeWithoutSending(): void
+    public function testPrepareMimeWithoutSending(): void
     {
         $mail = NewMail::create()
             ->to('recipient@example.com', 'Test recipient')
@@ -165,7 +165,6 @@ public function testPrepareMimeWithoutSending(): void
         $this->assertStringContainsString('report.txt', $mime);
         $this->assertCount(1, $phpMailer->getAttachments());
     }
-
 
     public function testSaveMailSentIgnoresEmbeddedImages(): void
     {
