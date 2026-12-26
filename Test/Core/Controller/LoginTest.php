@@ -223,9 +223,10 @@ final class LoginTest extends TestCase
     public function testLoginOnlyCountsFailedAttempts(): void
     {
         // usuario con 2FA, para que el login correcto termine sin redirigir
-        $password = 'test-password-' . bin2hex(random_bytes(4));
+        // El sufijo hexadecimal puede contener solo letras; el prefijo garantiza un dígito.
+        $password = 'test-password-1-' . bin2hex(random_bytes(4));
         $user = $this->getRandomUser();
-        $user->setPassword($password);
+        $this->assertTrue($user->setPassword($password));
         $user->enableTwoFactor('ABCDEFGHIJKLMNOP');
         $this->assertTrue($user->save());
 
