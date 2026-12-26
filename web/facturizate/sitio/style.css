@@ -276,3 +276,46 @@ fieldset[disabled] .modules{opacity:.5}
 .footer__brand img{width:36px;height:36px}
 .sticky-cta .btn{width:100%}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Reflujo al ampliar texto: mantener la escala tipográfica y adaptar el espacio. */
+body{overflow-wrap:anywhere;hyphens:auto}
+:root{--gutter:min(1rem,5vw)}
+@media(min-width:768px){:root{--gutter:min(1.5rem,5vw)}}
+.card,.plan,.summary,.diagram,.faq summary{padding-inline:min(var(--s-5),7.5vw)}
+.faq .faq__a{padding-inline:min(var(--s-5),7.5vw)}
+.plan{padding-block:min(var(--s-6),10vw)}
+@media(min-width:992px){.plan--featured{padding-block:calc(var(--s-6) + 12px)}}
+html{scroll-padding-top:var(--header-scroll,4.5rem);scroll-padding-bottom:var(--cta-scroll,0px)}
+.header--tall,.sticky-cta--tall{position:static}
+body.has-cta{padding-bottom:var(--cta-scroll,5rem)}
+.skip:focus{right:var(--s-4);width:max-content;max-width:calc(100% - 2*var(--s-4))}
+.grid,.pricing,.contract-grid,.modules,.form,.field,.faq{grid-template-columns:minmax(0,1fr)}
+.grid>*,.pricing>*,.contract-grid>*,.modules>*,.form>*,.field>*{min-width:0}
+.btn{min-width:0;max-width:100%;text-align:center;overflow-wrap:anywhere}
+.header__in,.header__actions,.header__nav{flex-wrap:wrap}
+.header__logo{flex:0 1 auto;min-width:min(6rem,100%)}
+@media(max-width:479px){.header__logo{flex:1 1 0}.header__actions{margin-left:auto}}
+.header__actions{min-width:0;max-width:100%;justify-content:flex-end}
+.hero-art{grid-template-rows:minmax(0,1fr) auto;max-height:none;min-height:min(320px,75vw);padding:var(--s-4);gap:var(--s-3)}
+.hero-art svg.doc{max-height:200px;width:40%;height:auto}
+.hero-art .seal{position:static;justify-self:start;max-width:100%;overflow-wrap:anywhere}
+.seal{flex-wrap:wrap}
+.plan__price,.toggle{flex-wrap:wrap}
+.toggle{max-width:100%;justify-content:center}
+.toggle button{max-width:100%;padding-block:.65rem;overflow-wrap:anywhere}
+.plan__flag{position:static;transform:none;align-self:start;max-width:100%;white-space:normal;text-align:center;padding-inline:min(.75rem,4vw);border-radius:1.2em;margin-bottom:var(--s-3)}
+.input,.select,.textarea{min-width:0}
+.footer li a{line-height:1.6;padding-block:.5rem}
+.legal table{table-layout:fixed;overflow-wrap:anywhere}
+@media(min-width:480px){.modules{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(12rem,calc((100% - var(--s-5))/2))),1fr))}}
+@media(min-width:768px){
+  .grid--2{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(19rem,calc((100% - var(--s-6))/2))),1fr))}
+  .grid--3{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(12rem,calc((100% - 2*var(--s-6))/3))),1fr))}
+  .grid--4{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(12rem,calc((100% - 3*var(--s-6))/4))),1fr))}
+  .grid--feat{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(12rem,calc((100% - var(--s-6))/2))),1fr))}
+}
+@media(min-width:992px){
+  .grid--feat{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(12rem,calc((100% - 3*var(--s-6))/4))),1fr))}
+  .pricing{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(17rem,calc((100% - 2*var(--s-5))/3))),1fr))}
+  .contract-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(23rem,calc((100% - var(--s-6))/2))),1fr))}
+}
