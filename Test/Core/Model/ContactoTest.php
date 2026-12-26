@@ -353,41 +353,54 @@ final class ContactoTest extends TestCase
 
     public function testCodeModelSearch(): void
     {
-        $contact1 = $this->getRandomContact();
-        $contact1->save();
+        // Aislar el espacio de búsqueda de otros fixtures y de los dos contactos.
+        // El generador anterior compartía solo 99999 posibles nombres y empresas.
+        $fixture = bin2hex(random_bytes(16));
+        $contact1 = new Contacto();
+        $contact1->nombre = 'Contact Search One ' . $fixture;
+        $contact1->empresa = 'Company Search One ' . $fixture;
+        $contact2 = new Contacto();
+        $contact2->nombre = 'Contact Search Two ' . $fixture;
+        $contact2->empresa = 'Company Search Two ' . $fixture;
 
-        $contact2 = $this->getRandomContact();
-        $contact2->save();
+        try {
+            $this->assertTrue($contact1->save());
+            $this->assertTrue($contact2->save());
 
-        // Sin pasar ningún parámetro de búsqueda debe devolver todos los registros
-        $query = '';
-        $fieldCode = '';
-        $results = (new Contacto())->codeModelSearch($query, $fieldCode, []);
-        $this->assertCount(count((new Contacto())->all()), $results);
+            // Sin pasar ningún parámetro de búsqueda debe devolver todos los registros
+            $query = '';
+            $fieldCode = '';
+            $results = (new Contacto())->codeModelSearch($query, $fieldCode, []);
+            $this->assertCount(count((new Contacto())->all()), $results);
 
-        // Pasando el nombre del primer contacto debe devolver solo un registro
-        $query = $contact1->nombre;
-        $fieldCode = '';
-        $results = (new Contacto())->codeModelSearch($query, $fieldCode, []);
-        $this->assertCount(1, $results);
-        $this->assertEquals($contact1->descripcion, trim($results[0]->description));
+            // Pasando el nombre del primer contacto debe devolver solo un registro
+            $query = $contact1->nombre;
+            $fieldCode = '';
+            $results = (new Contacto())->codeModelSearch($query, $fieldCode, []);
+            $this->assertCount(1, $results);
+            $this->assertEquals($contact1->descripcion, trim($results[0]->description));
 
-        // Pasando un valor que no existe no devuelve ningún contacto
-        $query = 'dummy-text';
-        $fieldCode = '';
-        $results = (new Contacto())->codeModelSearch($query, $fieldCode, []);
-        $this->assertCount(0, $results);
+            // Pasando un valor que no existe no devuelve ningún contacto
+            $query = 'Missing Contact Search ' . $fixture;
+            $fieldCode = '';
+            $results = (new Contacto())->codeModelSearch($query, $fieldCode, []);
+            $this->assertCount(0, $results);
 
-        // Pasando una cláusula where devuelve el resultado de la consulta
-        $query = '';
-        $fieldCode = '';
-        $where = [Where::eq('empresa', $contact2->empresa)];
-        $results = (new Contacto())->codeModelSearch($query, $fieldCode, $where);
-        $this->assertCount(1, $results);
-        $this->assertEquals($contact2->descripcion, trim($results[0]->description));
-
-        $contact1->delete();
-        $contact2->delete();
+            // Pasando una cláusula where devuelve el resultado de la consulta
+            $query = '';
+            $fieldCode = '';
+            $where = [Where::eq('empresa', $contact2->empresa)];
+            $results = (new Contacto())->codeModelSearch($query, $fieldCode, $where);
+            $this->assertCount(1, $results);
+            $this->assertEquals($contact2->descripcion, trim($results[0]->description));
+        } finally {
+            if ($contact1->exists()) {
+                $contact1->delete();
+            }
+            if ($contact2->exists()) {
+                $contact2->delete();
+            }
+        }
     }
 
     public function testCountry(): void
