@@ -143,6 +143,77 @@ final class NewMailTest extends TestCase
         $this->assertEmpty($blocks, 'Hay bloques cuando no debería haber ninguno');
     }
 
+    public function testPrepareMimeWithoutSending(): void
+    {
+        $mail = NewMail::create()
+            ->to('recipient@example.com', 'Test recipient')
+            ->subject('Invoice preview')
+            ->body('<p>Invoice preview</p>');
+
+        $phpMailer = $this->getPhpMailer($mail);
+        $phpMailer->isSMTP();
+        $phpMailer->setFrom('sender@example.com', 'Test sender');
+        $phpMailer->Subject = $mail->title;
+        $phpMailer->msgHTML($mail->text);
+        $phpMailer->addStringAttachment('synthetic report', 'report.txt');
+
+        // preSend builds the MIME message but does not open an SMTP connection.
+        $this->assertTrue($phpMailer->preSend(), $phpMailer->ErrorInfo);
+        $mime = $phpMailer->getSentMIMEMessage();
+        $this->assertStringContainsString('recipient@example.com', $mime);
+        $this->assertStringContainsString('Invoice preview', $mime);
+        $this->assertStringContainsString('report.txt', $mime);
+        $this->assertCount(1, $phpMailer->getAttachments());
+    }
+
+    public function testPersonalizarEmailEmbeddedLogoWithoutSending(): void
+    {
+        require_once FS_FOLDER . '/integration/plugins/PersonalizarEmail/Lib/Email/NewMail.php';
+
+        $logo = new \FacturaScripts\Dinamic\Model\AttachedFile();
+        $name = 'mailer-logo-' . Tools::randomString(12) . '.png';
+        $path = FS_FOLDER . '/MyFiles/' . $name;
+        $oldLogo = Tools::settings('email', 'idlogo');
+        $oldEmbed = Tools::settings('emailstyle', 'logoembed');
+        $saved = false;
+
+        try {
+            $this->assertNotFalse(file_put_contents($path, base64_decode(self::PNG_BASE64)));
+            $logo->path = $name;
+            $saved = $logo->save();
+            $this->assertTrue($saved);
+            Tools::settingsSet('email', 'idlogo', $logo->idfile);
+            Tools::settingsSet('emailstyle', 'logoembed', true);
+
+            $mail = new \FacturaScripts\Plugins\PersonalizarEmail\Lib\Email\NewMail();
+            $mail->to('recipient@example.com')->subject('Synthetic logo')->body('Invoice preview');
+            $logoUrl = (new ReflectionMethod($mail, 'embeddedLogoUrl'))->invoke($mail);
+            $this->assertSame('cid:company-logo', $logoUrl);
+
+            $phpMailer = $this->getPhpMailer($mail);
+            $phpMailer->isSMTP();
+            $phpMailer->setFrom('sender@example.com');
+            $phpMailer->Subject = $mail->title;
+            $phpMailer->msgHTML('<p>Invoice preview</p><img src="' . $logoUrl . '" alt="Logo">');
+            $this->assertTrue($phpMailer->preSend(), $phpMailer->ErrorInfo);
+            $this->assertStringContainsString('Content-ID: <company-logo>', $phpMailer->getSentMIMEMessage());
+
+            // Actual plugin preview path: data URI, not an external fetch.
+            (new ReflectionProperty($mail, 'logoEmbedMode'))->setValue($mail, 'data');
+            $previewLogo = (new ReflectionMethod($mail, 'embeddedLogoUrl'))->invoke($mail);
+            $this->assertStringStartsWith('data:image/png;base64,', $previewLogo);
+        } finally {
+            Tools::settingsSet('email', 'idlogo', $oldLogo);
+            Tools::settingsSet('emailstyle', 'logoembed', $oldEmbed);
+            if ($saved) {
+                $logo->delete();
+            }
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
+    }
+
     public function testSaveMailSentIgnoresEmbeddedImages(): void
     {
         $mail = $this->getMailToSave();
