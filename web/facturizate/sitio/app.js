@@ -101,9 +101,30 @@
 
   /* ---- barra CTA movil: visible tras el hero y oculta al llegar a #contratar ---- */
   var bar = $('#sticky-cta'), hero = $('#top'), target = $('#contratar');
+  /* Una cabecera o CTA que crece con el texto no debe tapar media pantalla.
+     Medir las barras: si superan el 20% de alto, volver al flujo normal. */
+  var header = $('.header');
+  function adaptBars() {
+    var limit = window.innerHeight * .2;
+    var hh = header ? header.getBoundingClientRect().height : 0;
+    var bh = bar && !bar.hidden ? bar.getBoundingClientRect().height : 0;
+    var headerTall = hh > limit, barTall = bh > limit;
+    if (header) header.classList.toggle('header--tall', headerTall);
+    if (bar) bar.classList.toggle('sticky-cta--tall', barTall);
+    document.documentElement.style.setProperty('--header-scroll', (headerTall ? 0 : hh) + 'px');
+    document.documentElement.style.setProperty('--cta-scroll', (barTall ? 0 : bh) + 'px');
+  }
+  if ('ResizeObserver' in window) {
+    var barsObserver = new ResizeObserver(adaptBars);
+    if (header) barsObserver.observe(header);
+    if (bar) barsObserver.observe(bar);
+    window.addEventListener('resize', adaptBars);
+    adaptBars();
+  }
+
   if (bar && hero && target && 'IntersectionObserver' in window) {
     var heroOut = false, formIn = false;
-    var upd = function () { var s = heroOut && !formIn; bar.hidden = !s; document.body.classList.toggle('has-cta', s); };
+    var upd = function () { var s = heroOut && !formIn; bar.hidden = !s; document.body.classList.toggle('has-cta', s); if ('ResizeObserver' in window) adaptBars(); };
     new IntersectionObserver(function (e) { heroOut = !e[0].isIntersecting && e[0].boundingClientRect.top < 0; upd(); }).observe(hero);
     new IntersectionObserver(function (e) { formIn = e[0].isIntersecting; upd(); }).observe(target);
   }
