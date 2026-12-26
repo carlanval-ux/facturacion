@@ -143,6 +143,30 @@ final class NewMailTest extends TestCase
         $this->assertEmpty($blocks, 'Hay bloques cuando no debería haber ninguno');
     }
 
+public function testPrepareMimeWithoutSending(): void
+    {
+        $mail = NewMail::create()
+            ->to('recipient@example.com', 'Test recipient')
+            ->subject('Invoice preview')
+            ->body('<p>Invoice preview</p>');
+
+        $phpMailer = $this->getPhpMailer($mail);
+        $phpMailer->isSMTP();
+        $phpMailer->setFrom('sender@example.com', 'Test sender');
+        $phpMailer->Subject = $mail->title;
+        $phpMailer->msgHTML($mail->text);
+        $phpMailer->addStringAttachment('synthetic report', 'report.txt');
+
+        // preSend builds the MIME message but does not open an SMTP connection.
+        $this->assertTrue($phpMailer->preSend(), $phpMailer->ErrorInfo);
+        $mime = $phpMailer->getSentMIMEMessage();
+        $this->assertStringContainsString('recipient@example.com', $mime);
+        $this->assertStringContainsString('Invoice preview', $mime);
+        $this->assertStringContainsString('report.txt', $mime);
+        $this->assertCount(1, $phpMailer->getAttachments());
+    }
+
+
     public function testSaveMailSentIgnoresEmbeddedImages(): void
     {
         $mail = $this->getMailToSave();
