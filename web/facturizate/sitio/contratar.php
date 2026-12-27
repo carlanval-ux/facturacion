@@ -33,12 +33,12 @@ function responder(bool $json, int $codigo, array $datos): never
         http_response_code($codigo);
         header('Content-Type: text/html; charset=utf-8');
         $items = $datos['errors'] ?? [];
-        $items[] = $datos['error'] ?? '';
+        if (!$items) { $items[] = $datos['error'] ?? ''; }
         $li = '';
         foreach (array_filter($items) as $m) { $li .= '<li>' . htmlspecialchars($m, ENT_QUOTES, 'UTF-8') . '</li>'; }
-        echo '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>No se ha podido enviar · Facturizate</title>'
-           . '<body style="font:16px/1.6 system-ui,sans-serif;max-width:40rem;margin:3rem auto;padding:0 1rem"><h1>No se ha podido enviar la solicitud</h1><ul>' . $li . '</ul>'
-           . '<p><a href="index.html#contratar">Volver al formulario</a> o escribe a <a href="mailto:' . DESTINO . '">' . DESTINO . '</a>.</p></body></html>';
+        echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>No se ha podido enviar · Facturizate</title><link rel="stylesheet" href="style.css"></head>'
+           . '<body><main class="legal"><div class="container container--narrow"><h1>No se ha podido enviar la solicitud</h1><ul>' . $li . '</ul>'
+           . '<p><a href="index.html#contratar">Volver al formulario</a> o escribe a <a href="mailto:' . DESTINO . '">' . DESTINO . '</a>.</p></div></main></body></html>';
     }
     exit;
 }

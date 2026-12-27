@@ -71,11 +71,14 @@
   }
   var FIELDS = ['nombre', 'empresa', 'nif', 'email', 'telefono', 'privacidad'];
   if (form) {
+    form.noValidate = true; /* sin JS valida el navegador */
     FIELDS.forEach(function (n) {
       var i = $('#' + n);
       i.addEventListener(n === 'privacidad' ? 'change' : 'blur', function () { check(n); });
     });
     var status = $('#form-status'), ok = $('#form-ok'), btn = $('#submit-btn');
+    /* Sin esto, el blur del campo muestra u oculta su error, el boton se mueve y el clic se pierde. */
+    btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
     var fail = function (msgs, focusEl) {
       status.innerHTML = '';
       var p = document.createElement('p'); p.style.margin = '0'; p.textContent = msgs; status.appendChild(p);

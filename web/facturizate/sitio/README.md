@@ -6,7 +6,7 @@ Precios (sin IVA): Esencial 10 €/mes (100 €/año), Profesional 15 € (150 �
 
 ## Previsualizar
 ```
-php -S 127.0.0.1:8099 -t C:\Users\Propietario\facturacion\web\facturizate\sitio
+php -S 127.0.0.1:8099 -t web/facturizate/sitio
 ```
 y abrir http://127.0.0.1:8099/. Sin modo prueba, `contratar.php` llama a `mail()` (en local normalmente falla con 500: es lo esperado, no envía nada). Para probar el formulario sin enviar correo, usa el modo prueba:
 ```
@@ -17,7 +17,7 @@ El modo prueba (`MODO_PRUEBA`, definido solo en `tests/prepend.php`; por defecto
 ## Desplegar en Hostinger (hosting compartido, PHP 8)
 1. Subir el **contenido** de `sitio/` a `public_html/`, **excepto** `tests/`, `PENDIENTES.md` y `README.md`.
 2. Comprobar que existe el buzón/remitente `info@facturizate.com` (constante `REMITENTE` al inicio de `contratar.php`; destinatario en `DESTINO`).
-3. `.htaccess` ya bloquea `_datos/` (se crea solo, con permisos 750) y `tests/`.
+3. `contratar.php` crea `_datos/` (permisos 750) con su propio `.htaccess` que lo bloquea. En el repositorio no hay `.htaccess` general: `tests/` y los `.md` no se suben.
 4. Antes de publicar, resolver `PENDIENTES.md` (quitar noindex y `Disallow: /`).
 5. Enviar una solicitud real de prueba y comprobar entrega y spam.
 
@@ -26,7 +26,8 @@ El modo prueba (`MODO_PRUEBA`, definido solo en `tests/prepend.php`; por defecto
 |---|---|
 | 15 recursos (5 páginas, css, js, robots, sitemap, logo, favicon, imágenes, fuente) responden 200 | OK |
 | Enlaces/recursos internos de todas las páginas, sin roturas | OK |
-| `noindex,nofollow` en las 5 páginas; `Disallow: /` en robots.txt | OK |
+| `noindex` solo en `gracias.html`; las otras 4 páginas, indexables | OK |
+| Página de error sin JS: `viewport`, estilos y solo el motivo real; botones de plan, validación nativa y tablas legales | OK |
 | `contratar.php`: POST válido (JSON) 200; GET 405 | OK |
 | Rechazo 422: sin privacidad, NIF inválido, correo inválido, plan inventado, CRLF en correo | OK |
 | Inyección de cabeceras en `empresa` (asunto): se sanea, sin `Bcc` en la cabecera | OK |
@@ -39,4 +40,4 @@ El modo prueba (`MODO_PRUEBA`, definido solo en `tests/prepend.php`; por defecto
 | `html-validate`: 0 errores estructurales (solo avisos de estilo por `style=""` en línea) | OK |
 | Peso (gzip, sin imágenes): HTML 7 KB + CSS 6 KB + JS 3 KB + 2 fuentes 58 KB ≈ 74 KB (< 300 KB) | OK |
 
-No verificado: renderizado en navegador real (responsive, foco, barra móvil, conmutador, fetch del formulario), Lighthouse/axe, entrega real con `mail()` en Hostinger, contraste calculado solo por el sistema de diseño (no re-medido).
+Revisión en navegador (anchos, foco, formulario, contraste, axe): `docs/ux-audit/revision-2026-12-27.md`. No verificado: Lighthouse ni entrega real con `mail()` en el hosting.

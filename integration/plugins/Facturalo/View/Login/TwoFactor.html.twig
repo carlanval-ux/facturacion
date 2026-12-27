@@ -15,10 +15,10 @@
                             {{ _self.loadLogo(idfile) }}
                         </a>
                         <div class="card-body">
-                            <p class="card-text text-center">{{ trans('two-factor-code') }}</p>
+                            <label for="fsTwoFactorCode" class="form-label d-block text-center">{{ trans('two-factor-code') }}</label>
                             <div class="mb-3">
-                                <input type="text" name="fsTwoFactorCode" class="form-control" maxlength="50"
-                                       placeholder="{{ trans('code') }}" required autocomplete="off"
+                                <input type="text" id="fsTwoFactorCode" name="fsTwoFactorCode" class="form-control" maxlength="50"
+                                       placeholder="{{ trans('code') }}" required autocomplete="one-time-code"
                                        autofocus/>
                             </div>
                             <button type="submit" class="btn w-100 btn-primary mb-4">

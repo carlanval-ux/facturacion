@@ -71,11 +71,11 @@
         var box = document.createElement('div');
         box.className = 'mt-2 p-2 border rounded';
         box.hidden = true;
-        box.innerHTML = '<div class="mb-2"><label class="form-label mb-0">IBAN</label>' +
-            '<input type="text" class="form-control" data-f="iban" maxlength="34" autocomplete="off"></div>' +
-            '<div class="mb-2"><label class="form-label mb-0">Descripción (opcional)</label>' +
-            '<input type="text" class="form-control" data-f="descripcion" maxlength="100"></div>' +
-            '<div class="text-danger small mb-2" data-f="error" hidden></div>' +
+        box.innerHTML = '<div class="mb-2"><label class="form-label mb-0" for="fl-iban">IBAN</label>' +
+            '<input id="fl-iban" type="text" class="form-control" data-f="iban" maxlength="34" autocomplete="off"></div>' +
+            '<div class="mb-2"><label class="form-label mb-0" for="fl-iban-desc">Descripción (opcional)</label>' +
+            '<input id="fl-iban-desc" type="text" class="form-control" data-f="descripcion" maxlength="100"></div>' +
+            '<div class="text-danger small mb-2" role="alert" data-f="error" hidden></div>' +
             '<button type="button" class="btn btn-sm btn-primary" data-f="ok">Crear y seleccionar</button> ' +
             '<button type="button" class="btn btn-sm btn-light" data-f="cancel">Cancelar</button>';
         group.parentNode.appendChild(box);

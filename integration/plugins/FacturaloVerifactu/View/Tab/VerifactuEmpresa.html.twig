@@ -10,14 +10,14 @@
         {% else %}
             <p class="text-muted">Entorno: <strong>{{ d.data.entorno }}</strong>. La remisión real a la AEAT está bloqueada.</p>
             {% if cert %}
-                <table class="table table-sm">
+                <div class="table-responsive" tabindex="0" role="region" aria-label="Datos del certificado"><table class="table table-sm">
                     <tr><th>Titular</th><td>{{ cert.titular_nombre }} ({{ cert.titular_nif }})</td></tr>
                     <tr><th>Tipo</th><td>{{ cert.tipo }}</td></tr>
                     <tr><th>Emisor</th><td>{{ cert.emisor }}</td></tr>
                     <tr><th>Vigencia</th><td>{{ cert.valido_desde | slice(0, 10) }} → {{ cert.valido_hasta | slice(0, 10) }}
                         {% if cert.vigente %}<span class="badge bg-success">vigente ({{ cert.dias_restantes }} días)</span>{% else %}<span class="badge bg-danger">no vigente</span>{% endif %}</td></tr>
-                    {% for a in cert.avisos %}<tr><td colspan="2" class="text-warning">{{ a }}</td></tr>{% endfor %}
-                </table>
+                    {% for a in cert.avisos %}<tr><td colspan="2" class="fw-semibold">Aviso: {{ a }}</td></tr>{% endfor %}
+                </table></div>
                 <form action="" method="post" class="mb-3">
                     {{ formToken() }}
                     <input type="hidden" name="action" value="verifactu-revocar"/>
@@ -32,15 +32,15 @@
                 <input type="hidden" name="action" value="verifactu-cert"/>
                 <input type="hidden" name="activetab" value="VerifactuEmpresa"/>
                 <div class="row g-2">
-                    <div class="col-md-4"><label class="form-label">Certificado (.p12 / .pfx)</label><input type="file" name="p12" class="form-control" accept=".p12,.pfx" required/></div>
-                    <div class="col-md-3"><label class="form-label">Contraseña</label><input type="password" name="passphrase" class="form-control" autocomplete="off" required/></div>
-                    <div class="col-md-3"><label class="form-label">Tipo</label>
-                        <select name="tipo" class="form-select">
+                    <div class="col-md-4"><label class="form-label" for="vf-p12">Certificado (.p12 / .pfx)</label><input id="vf-p12" type="file" name="p12" class="form-control" accept=".p12,.pfx" required/></div>
+                    <div class="col-md-3"><label class="form-label" for="vf-passphrase">Contraseña</label><input id="vf-passphrase" type="password" name="passphrase" class="form-control" autocomplete="off" required/></div>
+                    <div class="col-md-3"><label class="form-label" for="vf-tipo">Tipo</label>
+                        <select id="vf-tipo" name="tipo" class="form-select">
                             <option value="sello_empresa">Sello de empresa</option>
                             <option value="representante">Representante</option>
                             <option value="colaborador_social">Colaborador social</option>
                         </select></div>
-                    <div class="col-md-2"><label class="form-label">Ref. apoderamiento</label><input type="text" name="apoderamiento_ref" class="form-control" placeholder="solo representante / colaborador"/></div>
+                    <div class="col-md-2"><label class="form-label" for="vf-apoderamiento">Ref. apoderamiento</label><input id="vf-apoderamiento" type="text" name="apoderamiento_ref" class="form-control" placeholder="solo representante / colaborador"/></div>
                 </div>
                 <button type="submit" class="btn btn-primary mt-3">{{ cert ? 'Sustituir certificado' : 'Subir certificado' }}</button>
             </form>

@@ -2,7 +2,7 @@
 # Pruebas locales. Uso: bash sitio/tests/test.sh  (desde web/facturizate)
 # Arranca php -S con el modo prueba (SIN envio de correo real) y comprueba paginas, enlaces y contratar.php.
 cd "$(dirname "$0")/.." || exit 1
-S=$(pwd); PORT=8099; U=http://127.0.0.1:$PORT; FAIL=0
+S=$(pwd); PORT=${PORT:-8099}; U=http://127.0.0.1:$PORT; FAIL=0
 rm -rf tests/_datos tests/mail-prueba.log
 php -S 127.0.0.1:$PORT -t "$S" -d auto_prepend_file="$S/tests/prepend.php" >/dev/null 2>&1 &
 PID=$!; sleep 1.5
@@ -33,6 +33,14 @@ rm -rf tests/_datos
 t "honeypot = 200 sin enviar" "$(code $J "${V[@]}" -d web_url=spam $U/contratar.php)" 200
 n1=$(grep -c '^=== ' tests/mail-prueba.log);
 t "sin JS: POST normal redirige (303)" "$(code "${V[@]}" $U/contratar.php)" 303
+# interfaz: pagina de error sin JS legible en movil, nombre accesible = texto visible, validacion nativa sin JS, tablas legales apilables
+H=$(curl -s "${V[@]/nif=B19918630/nif=12345678A}" $U/contratar.php)
+t "error sin JS: viewport movil" "$(grep -c 'name="viewport"' <<<"$H")" 1
+t "error sin JS: estilos de la web" "$(grep -c 'href="style.css"' <<<"$H")" 1
+t "error sin JS: solo el motivo real" "$(grep -o '<li>' <<<"$H" | wc -l | tr -d ' ')" 1
+t "botones de plan sin aria-label distinto del texto" "$(grep -c 'aria-label="Elegir plan' index.html)" 0
+t "formulario sin novalidate en el HTML" "$(grep -c '<form.*novalidate' index.html)" 0
+t "privacidad: celdas de tabla sin rotulo movil" "$(grep -o '<td>' privacidad.html | wc -l | tr -d ' ')" 0
 rm -rf tests/_datos
 r=""; for i in 1 2 3 4; do r="$r $(code $J "${V[@]}" $U/contratar.php)"; done
 t "limite por IP (3x200 y luego 429)" "$r" " 200 200 200 429"
