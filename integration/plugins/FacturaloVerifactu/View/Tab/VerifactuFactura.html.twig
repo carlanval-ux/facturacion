@@ -12,16 +12,16 @@
                     {% if d.registros is empty %}
                         <p class="text-muted">Esta factura no tiene registros Verifactu.</p>
                     {% else %}
-                        <table class="table table-sm">
+                        <div class="table-responsive" tabindex="0" role="region" aria-label="Registros Verifactu"><table class="table table-sm">
                             <thead><tr><th>Registro</th><th>Estado</th><th>CSV</th><th>Huella</th><th>Mensaje</th></tr></thead>
                             <tbody>
                             {% for r in d.registros %}
                                 <tr><td>{{ r.tipo }}{{ r.subsanacion ? ' (subsanación)' : '' }}</td><td>{{ r.estado }}</td><td>{{ r.csv }}</td><td><code>{{ r.huella | slice(0, 12) }}…</code></td><td>{{ r.mensaje }}</td></tr>
                             {% endfor %}
                             </tbody>
-                        </table>
+                        </table></div>
                     {% endif %}
-                    <form action="" method="post" class="d-flex gap-2">
+                    <form action="" method="post" class="d-flex flex-wrap gap-2">
                         {{ formToken() }}
                         <input type="hidden" name="activetab" value="VerifactuFactura"/>
                         <button type="submit" name="action" value="verifactu-alta" class="btn btn-sm btn-primary">Registrar alta</button>

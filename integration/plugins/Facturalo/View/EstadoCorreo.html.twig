@@ -13,18 +13,18 @@
                     {% if r.avisos is empty %}<li>Sin avisos. Usa «Probar conexión» para comprobar el SMTP de verdad.</li>{% endif %}
                 </ul>
             </div>
-            <table class="table table-sm">
+            <div class="table-responsive" tabindex="0" role="region" aria-label="Datos del envío de correo"><table class="table table-sm">
                 <tr><th>Método de envío</th><td>{{ r.mailer == 'smtp' ? 'SMTP' : 'mail() local' }}</td></tr>
                 <tr><th>Servidor y puerto</th><td>{{ r.host ?: '—' }}{{ r.port ? ':' ~ r.port : '' }} {{ r.enc ? '(' ~ r.enc ~ ')' : '' }}</td></tr>
                 <tr><th>Usuario SMTP</th><td>{{ r.usuario ?: '—' }}</td></tr>
                 <tr><th>Remitente</th><td>{{ r.remitente ?: '—' }}</td></tr>
-            </table>
+            </table></div>
             {% if fsc.resultado is not null %}
                 <div class="alert alert-{{ fsc.resultado.ok ? 'success' : 'danger' }}">{{ fsc.resultado.mensaje }}</div>
             {% endif %}
             <div class="d-flex flex-wrap gap-2 mb-4">
                 <form method="post" action="{{ asset('EstadoCorreo') }}">{{ formToken() }}<input type="hidden" name="action" value="conexion"><button class="btn btn-primary">Probar conexión SMTP</button></form>
-                <form method="post" action="{{ asset('EstadoCorreo') }}">{{ formToken() }}<input type="hidden" name="action" value="dominio"><button class="btn btn-outline-primary">Comprobar dominio (SPF/DKIM/DMARC)</button></form>
+                <form method="post" action="{{ asset('EstadoCorreo') }}">{{ formToken() }}<input type="hidden" name="action" value="dominio"><button class="btn btn-outline-primary text-break">Comprobar dominio (SPF/DKIM/DMARC)</button></form>
             </div>
             <form method="post" action="{{ asset('EstadoCorreo') }}" class="mb-4">
                 {{ formToken() }}<input type="hidden" name="action" value="prueba">
@@ -46,7 +46,7 @@
             </div>
             <form method="post" action="{{ asset('EstadoCorreo') }}" class="mb-4">
                 {{ formToken() }}<input type="hidden" name="action" value="prueba-sistema"><input type="hidden" name="destino" value="{{ fsc.user.email }}">
-                <button class="btn btn-outline-primary">Enviar prueba del correo del sistema a {{ fsc.user.email }}</button>
+                <button class="btn btn-outline-primary text-break">Enviar prueba del correo del sistema a {{ fsc.user.email }}</button>
             </form>
             {% endif %}
             {% if fsc.dominio is not empty %}

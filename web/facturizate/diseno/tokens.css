@@ -43,7 +43,7 @@
   --fs-3:1.25rem;   /* 20 h4 / lead */
   --fs-4:clamp(1.375rem,1.2rem + .8vw,1.75rem);   /* h3 22-28 */
   --fs-5:clamp(1.75rem,1.4rem + 1.6vw,2.5rem);    /* h2 28-40 */
-  --fs-6:clamp(2rem,1.5rem + 2.6vw,3.5rem);       /* h1 32-56 */
+  --fs-6:clamp(2rem,1.5rem + 2.2vw,3.5rem);       /* h1 32-56 */
   --lh-tight:1.15; --lh-head:1.25; --lh-body:1.6;
   /* espaciado (base 4) */
   --s-1:.25rem;--s-2:.5rem;--s-3:.75rem;--s-4:1rem;--s-5:1.5rem;--s-6:2rem;--s-7:3rem;--s-8:4rem;--s-9:6rem;

@@ -9,6 +9,16 @@
         .fl-acp-tabla { font-size: .9375rem; }
         .fl-acp-tabla th { color: var(--fl-muted); font-weight: 600; white-space: nowrap; }
         .fl-acp-tabla td.num, .fl-acp-tabla th.num { text-align: right; white-space: nowrap; }
+        /* móvil: cada línea en vertical, para que importes y total se vean sin desplazar la tabla */
+        @media (max-width: 575.98px) {
+            .fl-acp-tabla thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+            .fl-acp-tabla tbody tr { display: block; padding-block: .5rem; border-bottom: 1px solid var(--fl-line); }
+            .fl-acp-tabla :is(td, th) { border: 0; }
+            .fl-acp-tabla tbody td, .fl-acp-tabla tfoot tr { display: flex; justify-content: space-between; gap: 1rem; }
+            .fl-acp-tabla tbody td:first-child { font-weight: 600; }
+            .fl-acp-tabla tbody td:empty { display: none; }
+            .fl-acp-tabla td[data-th]::before { content: attr(data-th); color: var(--fl-muted); }
+        }
         .fl-acp-ev { font-size: .8125rem; color: var(--fl-muted); border-left: 3px solid var(--fl-line); padding-left: .75rem; }
         .fl-acp-ev code { word-break: break-all; }
     </style>
@@ -20,7 +30,7 @@
                 {{ showMessage(log, ['notice'], 'success') }}
             </div>
             <div class="fl-card fl-wide">
-                <img class="fl-logo" src="{{ asset('Dinamic/Assets/Images/horizontal-logo.png') }}" alt="Facturalo"/>
+                <img class="fl-logo" src="{{ asset('Dinamic/Assets/Images/horizontal-logo.png') }}" alt="Facturizate"/>
 
                 {% if fsc.step == 'ver' %}
                     {% set doc = fsc.doc %}
@@ -47,11 +57,11 @@
                             {% for l in fsc.lines %}
                                 <tr>
                                     <td>{{ l.descripcion }}</td>
-                                    <td class="num">{{ number(l.cantidad) }}</td>
-                                    <td class="num">{{ money(l.pvpunitario, doc.coddivisa) }}</td>
-                                    <td class="num">{% if l.dtopor %}{{ number(l.dtopor) }}%{% endif %}</td>
-                                    <td class="num">{{ number(l.iva) }}%</td>
-                                    <td class="num">{{ money(l.pvptotal, doc.coddivisa) }}</td>
+                                    <td class="num" data-th="{{ trans('quantity') }}">{{ number(l.cantidad) }}</td>
+                                    <td class="num" data-th="{{ trans('price') }}">{{ money(l.pvpunitario, doc.coddivisa) }}</td>
+                                    <td class="num" data-th="{{ trans('aceptacion-dto') }}">{% if l.dtopor %}{{ number(l.dtopor) }}%{% endif %}</td>
+                                    <td class="num" data-th="{{ trans('aceptacion-iva') }}">{{ number(l.iva) }}%</td>
+                                    <td class="num" data-th="{{ trans('aceptacion-importe') }}">{{ money(l.pvptotal, doc.coddivisa) }}</td>
                                 </tr>
                             {% endfor %}
                             </tbody>
@@ -137,7 +147,7 @@
             </div>
         </div>
     </main>
-    <footer>Facturalo · RED TELECOM CONECTA, S.L.</footer>
+    <footer>Facturizate · RED TELECOM CONECTA, S.L.</footer>
     <script>
         // un solo envío por formulario (doble clic)
         document.querySelectorAll('.fl-acp-form').forEach(function (f) {

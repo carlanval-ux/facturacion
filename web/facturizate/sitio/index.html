@@ -139,7 +139,7 @@
       </ul>
       <p class="small" style="margin-top:var(--s-5)">Facturizate es un producto de RED TELECOM CONECTA, SLU</p>
     </div>
-    <div class="diagram" role="img" aria-label="Esquema: factura, registro y comunicación a la Agencia Tributaria">
+    <div class="diagram">
       <div>1. Emites la factura</div><span aria-hidden="true">&darr;</span><div>2. Se registra de forma fiable</div><span aria-hidden="true">&darr;</span><div>3. Facturación conforme al reglamento</div>
     </div>
   </div>
@@ -191,7 +191,7 @@
         <p class="plan__price"><span class="plan__amount" data-m="10 €" data-a="100 €">10 €</span><span class="plan__per" data-m="/mes + IVA" data-a="/año + IVA">/mes + IVA</span></p>
         <p class="plan__note" data-m="O 100 € al año + IVA (2 meses gratis)." data-a="2 meses gratis frente a 120 € pagando mensual.">O 100 € al año + IVA (2 meses gratis).</p>
         <ul class="checks"><li>Facturación completa</li><li>Clientes, productos y PDF</li><li>Módulos extra: 5 €/mes cada uno</li><li>Soporte por correo</li></ul>
-        <a class="btn btn--secondary btn--block" href="#contratar" data-plan="esencial" aria-label="Elegir plan Esencial">Elegir Esencial</a>
+        <a class="btn btn--secondary btn--block" href="#contratar" data-plan="esencial">Elegir Esencial</a>
       </article>
       <article class="plan plan--featured">
         <span class="plan__flag">Recomendado para la mayoría</span>
@@ -200,7 +200,7 @@
         <p class="plan__price"><span class="plan__amount" data-m="15 €" data-a="150 €">15 €</span><span class="plan__per" data-m="/mes + IVA" data-a="/año + IVA">/mes + IVA</span></p>
         <p class="plan__note" data-m="O 150 € al año + IVA (2 meses gratis)." data-a="2 meses gratis frente a 180 € pagando mensual.">O 150 € al año + IVA (2 meses gratis).</p>
         <ul class="checks"><li>Todo lo del plan Esencial</li><li>3 módulos a elegir</li><li>Módulos extra: 5 €/mes cada uno</li><li>Soporte por correo</li></ul>
-        <a class="btn btn--primary btn--block" href="#contratar" data-plan="profesional" aria-label="Elegir plan Profesional">Elegir Profesional</a>
+        <a class="btn btn--primary btn--block" href="#contratar" data-plan="profesional">Elegir Profesional</a>
       </article>
       <article class="plan">
         <h3 class="plan__name">Completo</h3>
@@ -208,7 +208,7 @@
         <p class="plan__price"><span class="plan__amount" data-m="25 €" data-a="250 €">25 €</span><span class="plan__per" data-m="/mes + IVA" data-a="/año + IVA">/mes + IVA</span></p>
         <p class="plan__note" data-m="O 250 € al año + IVA (2 meses gratis)." data-a="2 meses gratis frente a 300 € pagando mensual.">O 250 € al año + IVA (2 meses gratis).</p>
         <ul class="checks"><li>Todo lo del plan Esencial</li><li>Los 7 módulos incluidos</li><li>Soporte por correo</li></ul>
-        <a class="btn btn--secondary btn--block" href="#contratar" data-plan="completo" aria-label="Elegir plan Completo">Elegir Completo</a>
+        <a class="btn btn--secondary btn--block" href="#contratar" data-plan="completo">Elegir Completo</a>
       </article>
     </div>
     <div class="addon">
@@ -255,7 +255,8 @@
       </aside>
       <div>
         <div id="form-ok" class="alert alert--ok" role="status" tabindex="-1" hidden>¡Recibido! Te escribimos en breve.</div>
-        <form class="form" id="form-contratar" action="contratar.php" method="post" novalidate>
+        <form class="form" id="form-contratar" action="contratar.php" method="post">
+          <p class="alt-contact">Los campos con <span class="req" aria-hidden="true">*</span><span class="sr-only"> asterisco</span> son obligatorios.</p>
           <div id="form-status" role="alert" class="alert alert--err form-alert" tabindex="-1" hidden></div>
           <div class="field"><label for="nombre">Nombre y apellidos <span class="req" aria-hidden="true">*</span></label>
             <input class="input" type="text" id="nombre" name="nombre" autocomplete="name" required maxlength="120" aria-describedby="nombre-e">
@@ -303,7 +304,7 @@
           </div>
           <button class="btn btn--primary btn--lg btn--block" type="submit" id="submit-btn">Enviar solicitud</button>
           <p class="small" style="text-align:center;margin-top:var(--s-3)">Incluye 15 días de prueba gratuita.</p>
-          <p class="alt-contact">Los campos con <span class="req" aria-hidden="true">*</span><span class="sr-only"> asterisco</span> son obligatorios. ¿Prefieres escribirnos? <a href="mailto:info@telecoasesores.com?subject=Solicitud%20Facturizate">info@telecoasesores.com</a></p>
+          <p class="alt-contact">¿Prefieres escribirnos? <a href="mailto:info@telecoasesores.com?subject=Solicitud%20Facturizate">info@telecoasesores.com</a></p>
         </form>
       </div>
     </div>
@@ -317,6 +318,7 @@
       <p class="footer__brand"><img src="logo.svg" width="36" height="36" alt="" loading="lazy">Facturizate</p>
       <p>Facturación preparada para VERI*FACTU para autónomos y pymes.</p>
       <p>Facturizate es un producto de RED TELECOM CONECTA, SLU</p>
+      <nav aria-label="Secciones"><ul><li><a href="#que-es">Qué es</a></li><li><a href="#funcionalidades">Funcionalidades</a></li><li><a href="#precios">Precios</a></li><li><a href="#faq">Preguntas</a></li></ul></nav>
     </div>
     <div>
       <h4>Titular</h4>

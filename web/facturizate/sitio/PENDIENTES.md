@@ -27,9 +27,9 @@
 
 ## Técnicos
 - [ ] Probar en Hostinger que `mail()` entrega (From info@facturizate.com debe existir como buzón/dominio del hosting; revisar SPF/DKIM y carpeta de spam). Si falla, valorar SMTP autenticado.
-- [ ] Comprobar que `_datos/` y `tests/` quedan bloqueados (el `.htaccess` lo hace en Apache/LiteSpeed). No se sube `tests/`.
+- [ ] Comprobar que `_datos/` queda bloqueado (`contratar.php` crea su `.htaccess`, válido en Apache/LiteSpeed). No se suben `tests/` ni los `.md`.
 - [ ] No se envía confirmación automática al visitante (06-contratacion la prevé); decidir si se añade.
-- [ ] No se ha probado el renderizado en navegador real ni Lighthouse/axe.
+- [x] Renderizado en navegador y axe: ver `docs/ux-audit/revision-2026-12-27.md`. Falta Lighthouse en el hosting real.
 
 
 ## Actualización 04/12/2026 (decisiones del OWNER)
