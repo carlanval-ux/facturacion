@@ -236,7 +236,7 @@ jobs:
 
   plugin-facturalo:
     runs-on: ubuntu-26.04
-    name: Plugin Facturalo - MariaDB
+    name: Plugin Facturalo (accesos) - MariaDB
 
     services:
       mariadb:
@@ -263,7 +263,7 @@ jobs:
 
       - run: composer install --prefer-dist --no-progress --optimize-autoloader
 
-      - name: Run plugin tests
+      - name: Run plugin access tests
         run: |
           cat > config.php << 'EOF'
           <?php
@@ -284,7 +284,8 @@ jobs:
           EOF
           mkdir -p Plugins Test/Plugins
           cp -r integration/plugins/Facturalo Plugins/
-          cp integration/plugins/Facturalo/Test/main/*.php Test/Plugins/
+          # solo las pruebas de acceso: otras del plugin necesitan una instalación con el asistente completado
+          cp integration/plugins/Facturalo/Test/main/{Acceso,CuentaAcceso,LoginEmail,RecuperarClave,Sso}Test.php Test/Plugins/
           echo 'Facturalo' > Test/Plugins/install-plugins.txt
           php Test/install-plugins.php
           vendor/bin/phpunit -c phpunit-plugins.xml
