@@ -31,6 +31,7 @@
                 <p class="mb-4">
                     <a href="{{ asset('RecuperarClave') }}">¿Has olvidado la contraseña?</a>
                 </p>
+                {% include 'Macro/Turnstile.html.twig' with {accion: 'login'} %}
                 <button type="submit" class="btn btn-lg btn-primary w-100">Entrar</button>
             </form>
         </div>

@@ -1,0 +1,5 @@
+{# widget de Cloudflare Turnstile; no pinta nada mientras esté inactivo #}
+{% if flTurnstile() %}
+    <div class="cf-turnstile mb-3" data-sitekey="{{ flTurnstile() }}" data-action="{{ accion }}" data-appearance="interaction-only"></div>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endif %}
