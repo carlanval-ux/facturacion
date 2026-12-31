@@ -1,7 +1,9 @@
 <?php
 namespace FacturaScripts\Test\Plugins;
 
+use FacturaScripts\Core\Base\DataBase;
 use FacturaScripts\Core\Cache;
+use FacturaScripts\Core\DbUpdater;
 use FacturaScripts\Core\Html;
 use FacturaScripts\Core\Lib\MultiRequestProtection;
 use FacturaScripts\Core\Request;
@@ -151,6 +153,79 @@ final class AccesoTest extends TestCase
         $html = Html::render($plantilla, ['accion' => 'login']);
         $this->assertStringContainsString('data-sitekey="clave-publica-ficticia"', $html);
         $this->assertStringNotContainsString('secreto-ficticio', $html);
+    }
+
+    public function testSegundoFactorSoloCuentaTrasElPrimerPaso(): void
+    {
+        $user = $this->usuario('acc-dos');
+        $user->enableTwoFactor();
+        $this->assertTrue($user->save());
+        $this->activar(['success' => true, 'action' => 'login']);
+        $login = new Login('Login');
+
+        for ($i = 0; $i < 20; $i++) {
+            $this->segundoFactor($login, $user->nick);
+        }
+        $this->assertFalse($login->userHasManyIncidents(Session::getClientIp(), $user->nick));
+
+        // superado el primer paso, los códigos erróneos sí gastan cupo
+        $this->entrar($login, $user->nick, 'Prueba123', 'token');
+        for ($i = 0; $i < LimiteAcceso::MAX_IP_CUENTA; $i++) {
+            $this->segundoFactor($login, $user->nick);
+        }
+        $this->assertTrue($login->userHasManyIncidents(Session::getClientIp(), $user->nick));
+        $user->delete();
+    }
+
+    public function testSiNoSePuedeRegistrarElIntentoNoHayAcceso(): void
+    {
+        $user = $this->usuario('acc-tres');
+        $user->enableTwoFactor();
+        $this->assertTrue($user->save());
+        $this->activar(['success' => true, 'action' => 'login']);
+        $db = new DataBase();
+        $db->connect();
+        // la tabla desaparece sin que FacturaScripts se entere: las escrituras fallan
+        $this->assertTrue($db->exec('DROP TABLE facturalo_intentos_acceso;'));
+        try {
+            $this->assertNull(LimiteAcceso::reservar('10.0.0.9', 'ana'));
+            $login = new Login('Login');
+            $this->entrar($login, $user->nick, 'Prueba123', 'token');
+            $this->assertNull($login->two_factor_user);
+        } finally {
+            DbUpdater::rebuild();
+            $user->delete();
+        }
+    }
+
+    public function testLaTablaSeCreaSolaEnElPrimerUso(): void
+    {
+        $db = new DataBase();
+        $db->connect();
+        $this->assertTrue($db->exec('DROP TABLE facturalo_intentos_acceso;'));
+        DbUpdater::rebuild();
+        $this->assertNotNull(LimiteAcceso::reservar('10.0.0.8', 'ana'));
+    }
+
+    public function testElOrigenConocidoCaduca(): void
+    {
+        LimiteAcceso::anotar('10.0.3.1', 'eva', time() - LimiteAcceso::ORIGEN_CONOCIDO - 1, true);
+        for ($i = 0; $i < LimiteAcceso::MAX_CUENTA; $i++) {
+            $this->assertNotNull(LimiteAcceso::reservar('10.3.0.' . $i, 'eva'));
+        }
+        $this->assertNull(LimiteAcceso::reservar('10.0.3.1', 'eva'));
+    }
+
+    private function segundoFactor(Login $login, string $nick): void
+    {
+        $request = new Request(['request' => [
+            'fsNick' => $nick,
+            'fsTwoFactorCode' => '000000x',
+            'multireqtoken' => $this->token(),
+        ]]);
+        $method = new ReflectionMethod(Login::class, 'twoFactorValidationAction');
+        $method->setAccessible(true);
+        $method->invoke($login, $request);
     }
 
     private function activar(?array $respuesta): void
