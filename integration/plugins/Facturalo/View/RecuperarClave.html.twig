@@ -25,6 +25,7 @@
                             <input type="text" id="usuario" name="usuario" class="form-control form-control-lg" maxlength="100"
                                    required autocomplete="username" autofocus/>
                         </div>
+                        {% include 'Macro/Turnstile.html.twig' with {accion: 'recuperar'} %}
                         <button type="submit" class="btn btn-lg btn-primary w-100">Enviar enlace</button>
                     </form>
                 {% elseif fsc.step == 'sent' %}
@@ -47,6 +48,7 @@
                             <input type="password" id="fsNewPasswd2" name="fsNewPasswd2" class="form-control form-control-lg" maxlength="50"
                                    required autocomplete="new-password"/>
                         </div>
+                        {% include 'Macro/Turnstile.html.twig' with {accion: 'recuperar'} %}
                         <button type="submit" class="btn btn-lg btn-primary w-100">Guardar contraseña</button>
                     </form>
                 {% elseif fsc.step == 'done' %}

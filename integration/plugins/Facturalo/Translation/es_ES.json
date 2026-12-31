@@ -1,4 +1,9 @@
 {
+  "facturalo-acceso-no-liberado": "No se ha podido liberar un intento de acceso: revisa la base de datos.",
+  "facturalo-acceso-sin-registro": "No podemos comprobar tu acceso ahora mismo y no se ha permitido por seguridad. Inténtalo más tarde o avisa al administrador.",
+  "facturalo-turnstile-fallo": "No hemos podido comprobar que eres una persona. Espera un momento y vuelve a intentarlo.",
+  "facturalo-turnstile-rechazado": "Turnstile rechazó un acceso desde %ip% (formulario %form%).",
+  "facturalo-acceso-bloqueado": "Acceso bloqueado temporalmente por demasiados intentos. IP %ip%, cuenta «%user%».",
   "facturalo-suplido-aviso": "Esta factura tiene un suplido. Compruebe que la línea tiene la casilla «Suplido» en Sí y adjunte en la pestaña de archivos el justificante del gasto, a nombre del destinatario. No es obligatorio para emitir. Los archivos adjuntos de esta factura se envían al cliente con ella.",
   "facturalo-empresa-unica": "Este espacio de Facturizate es de una sola empresa: no se pueden crear más empresas.",
   "facturalo-empresa-unica-baja": "Este espacio de Facturizate es de una sola empresa: no se puede eliminar.",

@@ -10,6 +10,7 @@ use FacturaScripts\Plugins\Facturalo\Lib\LoginEmail;
 use FacturaScripts\Plugins\Facturalo\Lib\RolAdministracion;
 use FacturaScripts\Plugins\Facturalo\Lib\Staff;
 use FacturaScripts\Plugins\Facturalo\Lib\Sso;
+use FacturaScripts\Plugins\Facturalo\Lib\Turnstile;
 use Twig\TwigFunction;
 
 final class Init extends InitClass
@@ -23,6 +24,8 @@ final class Init extends InitClass
         }
         $this->cerrarPanel();
         $this->loginConEmail();
+        // SEC-LOGIN-001: clave pública del widget (null = inactivo)
+        Html::addFunction(new TwigFunction('flTurnstile', fn() => Turnstile::sitekey()));
         $this->personalDePlataforma();
         $this->aplicarDefectos();
         // protección de fecha: no se emiten facturas de cliente con fecha futura

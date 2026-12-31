@@ -1,4 +1,9 @@
 {
+  "facturalo-acceso-no-liberado": "A sign-in attempt could not be released: check the database.",
+  "facturalo-acceso-sin-registro": "We cannot check your sign-in right now, so it was not allowed. Try again later or contact the administrator.",
+  "facturalo-turnstile-fallo": "We could not verify that you are human. Wait a moment and try again.",
+  "facturalo-turnstile-rechazado": "Turnstile rejected a request from %ip% (form %form%).",
+  "facturalo-acceso-bloqueado": "Access temporarily blocked after too many attempts. IP %ip%, account \"%user%\".",
   "facturalo-suplido-aviso": "This invoice has a disbursement (suplido). Check that the line has «Supplied» set to Yes and attach the supporting receipt, issued to the recipient, in the files tab. It is not required to issue the invoice. The files attached to this invoice are sent to the customer with it.",
   "cant-convert-to-innodb": "Unable to convert table '%tableName%' to InnoDB. Essential for Facturizate.",
   "dasboard-backup-li1": "If you delete or uninstall Facturizate, you lose the data.",

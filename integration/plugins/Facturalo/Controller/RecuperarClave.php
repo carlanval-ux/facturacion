@@ -2,7 +2,6 @@
 namespace FacturaScripts\Plugins\Facturalo\Controller;
 
 use FacturaScripts\Core\Contract\ControllerInterface;
-use FacturaScripts\Core\Controller\Login;
 use FacturaScripts\Core\Html;
 use FacturaScripts\Core\Lib\Email\ButtonBlock;
 use FacturaScripts\Core\Lib\Email\TextBlock;
@@ -14,6 +13,7 @@ use FacturaScripts\Core\Where;
 use FacturaScripts\Dinamic\Model\EmailSent;
 use FacturaScripts\Dinamic\Model\User;
 use FacturaScripts\Plugins\Facturalo\Lib\CorreoSistema;
+use FacturaScripts\Plugins\Facturalo\Lib\Turnstile;
 use FacturaScripts\Plugins\Facturalo\Model\FacturaloResetToken;
 
 /**
@@ -107,7 +107,7 @@ class RecuperarClave implements ControllerInterface
 
     protected function requestAction(Request $request): void
     {
-        if (false === $this->checkFormToken($request)) {
+        if (false === $this->checkFormToken($request) || false === Turnstile::superado($request->input('cf-turnstile-response'), 'recuperar')) {
             return;
         }
 
@@ -177,7 +177,7 @@ class RecuperarClave implements ControllerInterface
 
     protected function resetAction(Request $request): void
     {
-        if (false === $this->checkFormToken($request)) {
+        if (false === $this->checkFormToken($request) || false === Turnstile::superado($request->input('cf-turnstile-response'), 'recuperar')) {
             return;
         }
 
