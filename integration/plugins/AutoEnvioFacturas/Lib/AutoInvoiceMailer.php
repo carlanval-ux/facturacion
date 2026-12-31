@@ -363,6 +363,9 @@ class AutoInvoiceMailer
             ->to($email, $invoice->nombrecliente ?? '')
             ->addAttachment($filePath, 'factura-' . $invoice->codigo . '.pdf');
 
+        // con suplido, el justificante adjunto a la factura viaja con ella
+        \FacturaScripts\Plugins\Facturalo\Lib\Suplido::adjuntar($mail, $invoice);
+
         $cco = trim((string)Tools::settings('autoenviofacturas', 'cco', ''));
         foreach (NewMail::splitEmails($cco) as $bcc) {
             $mail->bcc($bcc);

@@ -19,6 +19,7 @@ final class PermisosClaveTest extends TestCase
             $k->delete();
         }
         Tools::settingsSet('default', PermisosClave::MARKER, '0');
+        Tools::settingsSet('default', PermisosClave::MARKER_ADJUNTOS, '0');
     }
 
     protected function tearDown(): void
@@ -27,6 +28,7 @@ final class PermisosClaveTest extends TestCase
             $k->delete();
         }
         Tools::settingsSet('default', PermisosClave::MARKER, '0');
+        Tools::settingsSet('default', PermisosClave::MARKER_ADJUNTOS, '0');
         Tools::settingsSave();
     }
 
@@ -58,6 +60,7 @@ final class PermisosClaveTest extends TestCase
 
         $this->assertTrue(PermisosClave::apply());
         $this->assertSame([true, false, false, false], $this->permisos($puente));
+        $this->assertSame([true, false, false, false], $this->permisos($puente, PermisosClave::ADJUNTOS));
         $this->assertSame([true, false, false, false], $this->permisos($puente, 'facturaclientes'));
         $this->assertNull($this->permisos($otra), 'las demás claves no se tocan');
     }

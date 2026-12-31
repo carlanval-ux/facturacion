@@ -17,6 +17,9 @@ class Init extends InitClass
         Kernel::addRoute('/api/3/telecoRectificativaCliente', '\FacturaScripts\Dinamic\Controller\ApiTelecoRectificativaCliente');
         ApiRoot::addCustomResource('telecoPagarFacturaCliente');
         Kernel::addRoute('/api/3/telecoPagarFacturaCliente/*', '\FacturaScripts\Dinamic\Controller\ApiTelecoPagarFacturaCliente');
+        // justificantes de una factura con suplido, solo lectura
+        ApiRoot::addCustomResource('telecoAdjuntosFactura');
+        Kernel::addRoute('/api/3/telecoAdjuntosFactura/*', '\FacturaScripts\Dinamic\Controller\ApiTelecoAdjuntosFactura');
         try {
             PermisosClave::apply();
         } catch (\Throwable $e) {
