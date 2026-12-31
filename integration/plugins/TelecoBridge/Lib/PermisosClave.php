@@ -13,11 +13,19 @@ final class PermisosClave
     const CLAVE = 'teleco-bridge';
     const MARKER = 'telecobridge_lectura_lineas';
     const RECURSO = 'lineafacturaclientes';
+    const MARKER_ADJUNTOS = 'telecobridge_lectura_adjuntos';
+    const ADJUNTOS = 'telecoAdjuntosFactura';
 
-    /** Concede solo la lectura, una vez por instalación (no pisa lo que el administrador cambie después). Devuelve true si la ha concedido. */
+    /** Concede solo la lectura, una vez por instalación (no pisa lo que el administrador cambie después). Devuelve true si ha concedido algo. */
     public static function apply(): bool
     {
-        if (Tools::settings('default', self::MARKER) === '1') {
+        $lineas = self::conceder(self::RECURSO, self::MARKER);
+        return self::conceder(self::ADJUNTOS, self::MARKER_ADJUNTOS) || $lineas;
+    }
+
+    private static function conceder(string $recurso, string $marker): bool
+    {
+        if (Tools::settings('default', $marker) === '1') {
             return false;
         }
         $claves = ApiKey::all([Where::eq('description', self::CLAVE)], [], 0, 0);
@@ -26,9 +34,9 @@ final class PermisosClave
         }
         foreach ($claves as $clave) {
             $acceso = new ApiAccess();
-            if (false === $acceso->loadWhere([Where::eq('idapikey', $clave->id), Where::eq('resource', self::RECURSO)])) {
+            if (false === $acceso->loadWhere([Where::eq('idapikey', $clave->id), Where::eq('resource', $recurso)])) {
                 $acceso->idapikey = $clave->id;
-                $acceso->resource = self::RECURSO;
+                $acceso->resource = $recurso;
                 $acceso->allowpost = $acceso->allowput = $acceso->allowdelete = false; // el modelo nace con todo permitido
             }
             $acceso->allowget = true;
@@ -36,7 +44,7 @@ final class PermisosClave
                 return false;
             }
         }
-        Tools::settingsSet('default', self::MARKER, '1');
+        Tools::settingsSet('default', $marker, '1');
         return Tools::settingsSave();
     }
 }

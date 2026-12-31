@@ -39,6 +39,8 @@ final class Init extends InitClass
         $this->loadExtension(new Extension\Controller\EditCliente());
         // la API (activarla y sus claves) solo la ve el staff de plataforma
         $this->loadExtension(new Extension\Controller\EditSettings());
+        // aviso de suplido al ver la factura
+        $this->loadExtension(new Extension\Controller\EditFacturaCliente());
         // identidad visual (se carga tras el CSS del nucleo)
         AssetManager::addCss(Tools::config('route') . '/Dinamic/Assets/CSS/facturalo.css', 10);
         AssetManager::addJs(Tools::config('route') . '/Dinamic/Assets/JS/facturalo.js', 10);
