@@ -1,4 +1,5 @@
 {
+  "facturalo-suplido-aviso": "This invoice has a disbursement (suplido). Check that the line has «Supplied» set to Yes and attach the supporting receipt, issued to the recipient, in the files tab. It is not required to issue the invoice. The files attached to this invoice are sent to the customer with it.",
   "cant-convert-to-innodb": "Unable to convert table '%tableName%' to InnoDB. Essential for Facturizate.",
   "dasboard-backup-li1": "If you delete or uninstall Facturizate, you lose the data.",
   "dashboard-backup-p": "We remind you that you have Facturizate installed on your PC, therefore the data (invoices, customers, etc...) are stored on your PC and only on your PC. Make regular backups and keep those copies away from your PC.",
