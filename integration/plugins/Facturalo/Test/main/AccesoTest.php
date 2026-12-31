@@ -2,6 +2,7 @@
 namespace FacturaScripts\Test\Plugins;
 
 use FacturaScripts\Core\Base\DataBase;
+use FacturaScripts\Core\Base\MiniLog;
 use FacturaScripts\Core\Cache;
 use FacturaScripts\Core\DbUpdater;
 use FacturaScripts\Core\Html;
@@ -34,6 +35,7 @@ final class AccesoTest extends TestCase
         putenv('FACTURALO_TURNSTILE_SITEKEY');
         putenv('FACTURALO_TURNSTILE_SECRET');
         Turnstile::$transporte = null;
+        LimiteAcceso::$recuento = null;
         LimiteAcceso::vaciar();
         (new MultiRequestProtection())->clearSeed();
     }
@@ -171,7 +173,7 @@ final class AccesoTest extends TestCase
         // superado el primer paso, los códigos erróneos sí gastan cupo
         $this->entrar($login, $user->nick, 'Prueba123', 'token');
         for ($i = 0; $i < LimiteAcceso::MAX_IP_CUENTA; $i++) {
-            $this->segundoFactor($login, $user->nick);
+            $this->segundoFactor($login, $user->nick, $login->paso ?? '');
         }
         $this->assertTrue($login->userHasManyIncidents(Session::getClientIp(), $user->nick));
         $user->delete();
@@ -216,9 +218,52 @@ final class AccesoTest extends TestCase
         $this->assertNull(LimiteAcceso::reservar('10.0.3.1', 'eva'));
     }
 
-    private function segundoFactor(Login $login, string $nick): void
+    public function testSegundoFactorSoloDesdeElNavegadorDelPrimerPaso(): void
     {
-        $request = new Request(['request' => [
+        $user = $this->usuario('acc-nav');
+        $user->enableTwoFactor();
+        $this->assertTrue($user->save());
+        $this->activar(['success' => true, 'action' => 'login']);
+        $login = new Login('Login');
+        $this->entrar($login, $user->nick, 'Prueba123', 'token');
+
+        foreach (['', 'otro-navegador'] as $paso) {
+            for ($i = 0; $i < 20; $i++) {
+                $this->segundoFactor(new Login('Login'), $user->nick, $paso);
+            }
+        }
+        $this->assertFalse($login->userHasManyIncidents(Session::getClientIp(), $user->nick));
+        $user->delete();
+    }
+
+    public function testSiElRecuentoNoRespondeNoHayAcceso(): void
+    {
+        LimiteAcceso::$recuento = function () {
+            return 0;
+        };
+        $this->assertNull(LimiteAcceso::reservar('10.0.0.7', 'ana'));
+        $this->assertFalse(LimiteAcceso::disponible());
+    }
+
+    public function testSiNoSePuedeLiberarUnaReservaQuedaRegistrado(): void
+    {
+        $id = LimiteAcceso::reservar('10.0.0.6', 'ana');
+        $db = new DataBase();
+        $db->connect();
+        $this->assertTrue($db->exec('CREATE TRIGGER fl_sin_borrado BEFORE DELETE ON facturalo_intentos_acceso'
+            . " FOR EACH ROW SIGNAL SQLSTATE '45000';"));
+        try {
+            MiniLog::clear();
+            LimiteAcceso::liberar($id);
+            $this->assertNotEmpty(MiniLog::read('audit', ['critical']));
+        } finally {
+            $db->exec('DROP TRIGGER fl_sin_borrado;');
+        }
+    }
+
+    private function segundoFactor(Login $login, string $nick, string $paso = ''): void
+    {
+        $request = new Request(['cookies' => ['flPaso' => $paso], 'request' => [
             'fsNick' => $nick,
             'fsTwoFactorCode' => '000000x',
             'multireqtoken' => $this->token(),

@@ -21,6 +21,9 @@ final class LimiteAcceso
     const MAX_CUENTA = 30;
     const ORIGEN_CONOCIDO = 2592000;
 
+    /** @var \Closure|null sustituye los recuentos en las pruebas: fn(array $filtro): int */
+    public static $recuento;
+
     /** Anota el intento antes de comprobar la contraseña. Devuelve su identificador, o null si está bloqueado. */
     public static function reservar(string $ip, string $cuenta = ''): ?string
     {
@@ -120,7 +123,7 @@ final class LimiteAcceso
         foreach ($filtro as $campo => $valor) {
             $query->whereEq($campo, $valor);
         }
-        return $query->count();
+        return self::$recuento ? (self::$recuento)($filtro) : $query->count();
     }
 
     private static function hash(string $valor): string
