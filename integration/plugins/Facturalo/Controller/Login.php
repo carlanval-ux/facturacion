@@ -16,6 +16,11 @@ use FacturaScripts\Plugins\Facturalo\Lib\Turnstile;
  */
 class Login extends CoreLogin
 {
+    const COOKIE_PASO = 'flPaso';
+
+    /** @var string testigo del navegador que superó la contraseña y tiene pendiente el segundo factor */
+    public $paso = '';
+
     public function clearIncidents(): void
     {
         LimiteAcceso::vaciar();
@@ -38,7 +43,8 @@ class Login extends CoreLogin
 
     public function userHasManyIncidents(string $ip, string $username = ''): bool
     {
-        return LimiteAcceso::excedido($ip, $username);
+        // sin margen no hay resultado nulo
+        return (bool)LimiteAcceso::excedido($ip, $username);
     }
 
     protected function changePasswordAction(Request $request): void
@@ -52,13 +58,30 @@ class Login extends CoreLogin
     {
         // antes de contar el intento: sin CAPTCHA no se puede gastar el cupo de nadie
         if (Turnstile::superado($request->input('cf-turnstile-response'), 'login') && LimiteAcceso::disponible()) {
+            // el pendiente del segundo factor queda ligado a este navegador (ver twoFactorPendingKey)
+            $this->paso = bin2hex(random_bytes(16));
             parent::loginAction($request);
+            if (null !== $this->two_factor_user && false === headers_sent()) {
+                setcookie(self::COOKIE_PASO, $this->paso, [
+                    'expires' => time() + self::TWO_FACTOR_PENDING_TTL,
+                    'path' => Tools::config('route', '/'),
+                    'secure' => $request->isSecure(),
+                    'httponly' => true,
+                    'samesite' => 'Lax',
+                ]);
+            }
         }
+    }
+
+    protected function twoFactorPendingKey(string $ip, string $userName): string
+    {
+        return parent::twoFactorPendingKey($ip, $userName) . '-' . sha1($this->paso);
     }
 
     protected function twoFactorValidationAction(Request $request): void
     {
-        // sin el primer paso superado desde esta IP no se cuenta nada: el núcleo anota antes de comprobarlo
+        // sin el primer paso superado en este navegador no se cuenta nada: el núcleo anota antes de comprobarlo
+        $this->paso = (string)$request->cookie(self::COOKIE_PASO, '');
         $key = $this->twoFactorPendingKey(Session::getClientIp(), (string)$request->input('fsNick'));
         $desde = Cache::get($key);
         if (false === is_int($desde) || time() - $desde > self::TWO_FACTOR_PENDING_TTL) {

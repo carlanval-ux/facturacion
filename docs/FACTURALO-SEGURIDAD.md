@@ -53,7 +53,8 @@ No hay registro público. API, webhooks, importaciones, cron y facturación auto
 - **Límites** (ventana de 15 minutos, activos aunque Turnstile no lo esté): 10 intentos fallidos por IP,
   6 por IP y cuenta, 30 por cuenta. El límite por cuenta no afecta a una IP desde la que esa cuenta entró
   en los últimos 30 días.
-  Si no se puede registrar el intento, el acceso se deniega con un aviso.
+  Si no se puede registrar o contar el intento, el acceso se deniega con un aviso. El segundo factor
+  solo se admite desde el navegador que superó la contraseña.
 - **Tabla:** `facturalo_intentos_acceso` se crea sola en el primer uso (hace falta `Dinamic` reconstruido).
   Si no pudiera crearse o escribirse, nadie entra con contraseña: revisar permisos de la base de datos o
   volver a la versión anterior. La entrada SSO no depende de ella.

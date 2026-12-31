@@ -35,8 +35,15 @@ final class LimiteAcceso
         }
 
         // se cuenta después de escribir: las peticiones simultáneas no pueden colarse por debajo del umbral
-        if (self::excedido($ip, $cuenta, 1)) {
-            $row->delete();
+        $excedido = self::excedido($ip, $cuenta, 1);
+        if (null === $excedido) {
+            // el recuento ni siquiera ve la reserva recién guardada: se deniega
+            self::liberar((string)$row->id);
+            Tools::log()->critical('facturalo-acceso-sin-registro');
+            return null;
+        }
+        if ($excedido) {
+            self::liberar((string)$row->id);
             $key = 'acceso-bloqueado-' . sha1($ip . '|' . $cuenta);
             if (null === Cache::get($key)) {
                 Cache::set($key, 1);
@@ -61,31 +68,48 @@ final class LimiteAcceso
         return $row;
     }
 
-    /** false (con aviso) si ahora mismo no se pueden registrar intentos. */
+    /** false (con aviso) si ahora mismo no se pueden registrar o contar intentos. */
     public static function disponible(): bool
     {
-        $id = self::anotar('0.0.0.0', '', 0)->id;
-        if (null === $id) {
-            Tools::log()->critical('facturalo-acceso-sin-registro');
-            return false;
+        $id = self::anotar('0.0.0.0')->id;
+        $ok = null !== $id && self::fallos(['id' => (int)$id]) > 0;
+        if (null !== $id) {
+            self::liberar((string)$id);
         }
-        self::liberar((string)$id);
-        return true;
+        if (false === $ok) {
+            Tools::log()->critical('facturalo-acceso-sin-registro');
+        }
+        return $ok;
     }
 
-    /** @param int $margen 1 si el intento actual ya está anotado */
-    public static function excedido(string $ip, string $cuenta = '', int $margen = 0): bool
+    /**
+     * @param int $margen 1 si el intento actual ya está anotado
+     * @return bool|null null si un recuento no ve ese intento: la lectura no es fiable
+     */
+    public static function excedido(string $ip, string $cuenta = '', int $margen = 0): ?bool
     {
-        if (self::fallos(['ip' => self::hash($ip)]) >= self::MAX_IP + $margen) {
+        $porIp = self::fallos(['ip' => self::hash($ip)]);
+        if ($porIp < $margen) {
+            return null;
+        }
+        if ($porIp >= self::MAX_IP + $margen) {
             return true;
         }
         if ('' === $cuenta) {
             return false;
         }
-        if (self::fallos(['ip' => self::hash($ip), 'cuenta' => self::hash($cuenta)]) >= self::MAX_IP_CUENTA + $margen) {
+        $porPareja = self::fallos(['ip' => self::hash($ip), 'cuenta' => self::hash($cuenta)]);
+        if ($porPareja < $margen) {
+            return null;
+        }
+        if ($porPareja >= self::MAX_IP_CUENTA + $margen) {
             return true;
         }
-        if (self::fallos(['cuenta' => self::hash($cuenta)]) < self::MAX_CUENTA + $margen) {
+        $porCuenta = self::fallos(['cuenta' => self::hash($cuenta)]);
+        if ($porCuenta < $margen) {
+            return null;
+        }
+        if ($porCuenta < self::MAX_CUENTA + $margen) {
             return false;
         }
 
@@ -99,8 +123,9 @@ final class LimiteAcceso
 
     public static function liberar(string $id): void
     {
-        if ('' !== $id) {
-            self::query()->whereEq('id', (int)$id)->delete();
+        if ('' !== $id && false === self::query()->whereEq('id', (int)$id)->delete()) {
+            // la reserva seguirá contando como fallo durante la ventana: que el administrador lo vea
+            Tools::log('audit')->critical('facturalo-acceso-no-liberado');
         }
     }
 
