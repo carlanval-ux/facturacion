@@ -233,3 +233,58 @@ jobs:
             echo "No PHPStan configuration found, skipping..."
           fi
         continue-on-error: true
+
+  plugin-facturalo:
+    runs-on: ubuntu-26.04
+    name: Plugin Facturalo - MariaDB
+
+    services:
+      mariadb:
+        image: mariadb:11.0
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: facturascripts_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=3
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, curl, gd, iconv, mysqli, soap, zip, fileinfo, openssl, simplexml, mbstring, intl
+          tools: composer:v2
+
+      - run: composer install --prefer-dist --no-progress --optimize-autoloader
+
+      - name: Run plugin tests
+        run: |
+          cat > config.php << 'EOF'
+          <?php
+          define('FS_ROUTE', '');
+          define('FS_DB_TYPE', 'mysql');
+          define('FS_DB_HOST', '127.0.0.1');
+          define('FS_DB_PORT', 3306);
+          define('FS_DB_NAME', 'facturascripts_test');
+          define('FS_DB_USER', 'root');
+          define('FS_DB_PASS', 'root');
+          define('FS_DB_FOREIGN_KEYS', true);
+          define('FS_DB_TYPE_CHECK', true);
+          define('FS_MYSQL_CHARSET', 'utf8mb4');
+          define('FS_MYSQL_COLLATE', 'utf8mb4_unicode_520_ci');
+          define('FS_LANG', 'es_ES');
+          define('FS_TIMEZONE', 'Europe/Madrid');
+          define('FS_DEBUG', true);
+          EOF
+          mkdir -p Plugins Test/Plugins
+          cp -r integration/plugins/Facturalo Plugins/
+          cp integration/plugins/Facturalo/Test/main/*.php Test/Plugins/
+          echo 'Facturalo' > Test/Plugins/install-plugins.txt
+          php Test/install-plugins.php
+          vendor/bin/phpunit -c phpunit-plugins.xml
