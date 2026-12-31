@@ -1,4 +1,5 @@
 {
+  "facturalo-acceso-sin-registro": "No podemos comprobar tu acceso ahora mismo y no se ha permitido por seguridad. Inténtalo más tarde o avisa al administrador.",
   "facturalo-turnstile-fallo": "No hemos podido comprobar que eres una persona. Espera un momento y vuelve a intentarlo.",
   "facturalo-turnstile-rechazado": "Turnstile rechazó un acceso desde %ip% (formulario %form%).",
   "facturalo-acceso-bloqueado": "Acceso bloqueado temporalmente por demasiados intentos. IP %ip%, cuenta «%user%».",

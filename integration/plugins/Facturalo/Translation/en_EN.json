@@ -1,4 +1,5 @@
 {
+  "facturalo-acceso-sin-registro": "We cannot check your sign-in right now, so it was not allowed. Try again later or contact the administrator.",
   "facturalo-turnstile-fallo": "We could not verify that you are human. Wait a moment and try again.",
   "facturalo-turnstile-rechazado": "Turnstile rejected a request from %ip% (form %form%).",
   "facturalo-acceso-bloqueado": "Access temporarily blocked after too many attempts. IP %ip%, account \"%user%\".",

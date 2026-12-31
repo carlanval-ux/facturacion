@@ -25,6 +25,11 @@ final class LimiteAcceso
     public static function reservar(string $ip, string $cuenta = ''): ?string
     {
         $row = self::anotar($ip, $cuenta);
+        if (null === $row->id) {
+            // sin registro no hay control: se deniega
+            Tools::log()->critical('facturalo-acceso-sin-registro');
+            return null;
+        }
 
         // se cuenta después de escribir: las peticiones simultáneas no pueden colarse por debajo del umbral
         if (self::excedido($ip, $cuenta, 1)) {
@@ -47,8 +52,22 @@ final class LimiteAcceso
         $row->cuenta = '' === $cuenta ? '' : self::hash($cuenta);
         $row->fecha = $fecha ?? time();
         $row->ok = $ok;
-        $row->save();
+        if (false === $row->save()) {
+            $row->id = null;
+        }
         return $row;
+    }
+
+    /** false (con aviso) si ahora mismo no se pueden registrar intentos. */
+    public static function disponible(): bool
+    {
+        $id = self::anotar('0.0.0.0', '', 0)->id;
+        if (null === $id) {
+            Tools::log()->critical('facturalo-acceso-sin-registro');
+            return false;
+        }
+        self::liberar((string)$id);
+        return true;
     }
 
     /** @param int $margen 1 si el intento actual ya está anotado */
@@ -71,6 +90,7 @@ final class LimiteAcceso
             ->whereEq('ip', self::hash($ip))
             ->whereEq('cuenta', self::hash($cuenta))
             ->whereEq('ok', true)
+            ->where([Where::gt('fecha', time() - self::ORIGEN_CONOCIDO)])
             ->count();
     }
 

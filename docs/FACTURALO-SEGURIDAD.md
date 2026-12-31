@@ -53,7 +53,16 @@ No hay registro público. API, webhooks, importaciones, cron y facturación auto
 - **Límites** (ventana de 15 minutos, activos aunque Turnstile no lo esté): 10 intentos fallidos por IP,
   6 por IP y cuenta, 30 por cuenta. El límite por cuenta no afecta a una IP desde la que esa cuenta entró
   en los últimos 30 días.
+  Si no se puede registrar el intento, el acceso se deniega con un aviso.
+- **Tabla:** `facturalo_intentos_acceso` se crea sola en el primer uso (hace falta `Dinamic` reconstruido).
+  Si no pudiera crearse o escribirse, nadie entra con contraseña: revisar permisos de la base de datos o
+  volver a la versión anterior. La entrada SSO no depende de ella.
 - **IP de confianza:** la que resuelve `Core/Lib/ClientIp` (proxies propios en `FS_TRUSTED_PROXIES`).
+  **Antes de activar**, comprobar en cada tenant que `FS_TRUSTED_PROXIES` solo lista los proxies propios,
+  que estos sobrescriben `X-Forwarded-For` y `CF-Connecting-IP` en lugar de reenviar lo que mande el
+  cliente, que la aplicación no es accesible saltándose el proxy y que la IP registrada es la del visitante.
+- **Widget:** ya creado en Cloudflare («FACTURIZATE - login», dominios `facturizate.com` y
+  `facturalo.redtelecom.app`). En otro dominio no funcionará hasta añadirlo al widget.
 - **Registro:** rechazos y bloqueos en el canal `audit` del registro de FacturaScripts. No hay aviso activo
   (correo o similar): queda pendiente.
 - Requiere el plugin `Facturalo` activo y reconstruir `Dinamic` al desplegar (`/deploy`).
