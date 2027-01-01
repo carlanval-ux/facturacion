@@ -175,7 +175,7 @@ final class CuentaAcceso
 
     private static function alMaster(string $secret, array $datos): int
     {
-        $url = rtrim((string)(getenv('FACTURALO_MASTER_URL') ?: 'https://app.facturizate.com'), '/') . '/api/facturizate/cuenta/correo';
+        $url = Sso::masterUrl() . '/api/facturizate/cuenta/correo';
         $cuerpo = ['token' => Sso::firmar($secret, $datos)];
         if (is_callable(self::$master)) {
             return (int)(self::$master)($url, $cuerpo);
