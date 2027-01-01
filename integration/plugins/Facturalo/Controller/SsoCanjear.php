@@ -7,6 +7,7 @@ use FacturaScripts\Core\Request;
 use FacturaScripts\Core\Session;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Plugins\Facturalo\Lib\Sso;
+use FacturaScripts\Plugins\Facturalo\Lib\Vigencia;
 
 /**
  * Entrada con un clic desde app.facturizate.com: POST /SsoCanjear con el campo «token» (billete v1 firmado por Teleco).
@@ -43,14 +44,15 @@ class SsoCanjear implements ControllerInterface
         $emp = Sso::tenantEmp();
         // la cuenta de este tenant: empresa del billete = la ligada al tenant y correo = el de un administrador activo
         $user = null !== $d && '' !== $emp && strtolower($d['emp']) === $emp ? Sso::findAdmin($d['email']) : null;
-        if (null === $user || !Sso::consume($d['jti'], $now)) {
+        // el billete dice lo que había al emitirlo: el acceso se confirma ahora con la gestoría, y sin un «sí» no se entra
+        if (null === $user || true !== Vigencia::consultar($secret, $emp, $d['sub']) || !Sso::consume($d['jti'], $now)) {
             Tools::log('master')->warning('sso-denegado');
             $this->fail(400, self::MSG);
         }
 
         Session::set('user', $user);
         $user->newLogkey(Session::getClientIp(), $request->userAgent());
-        if (false === $user->save()) {
+        if (false === $user->save() || false === Vigencia::vincular($user->logkey, $d['sub'], $emp, $now)) {
             $this->fail(400, self::MSG);
         }
         $options = [
