@@ -46,7 +46,10 @@ class CuentaAcceso extends Controller
                 Tools::log()->warning(self::ERRORES[$err]);
                 return;
             }
-            Vigencia::reenlazar($user->nick, $anterior, $user->logkey);
+            // si la sesión venía de la gestoría y no se puede seguir comprobando, no se entrega la clave nueva (habrá que volver a entrar)
+            if (false === Vigencia::reenlazar($anterior, $user->logkey, time())) {
+                return;
+            }
             // setPassword rota la clave de sesión: se renueva la cookie para no echar al usuario que acaba de cambiarla
             setcookie('fsLogkey', $user->logkey, [
                 'expires' => time() + (int)Tools::config('cookies_expire', 31536000),

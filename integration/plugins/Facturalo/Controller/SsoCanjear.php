@@ -52,7 +52,7 @@ class SsoCanjear implements ControllerInterface
 
         Session::set('user', $user);
         $user->newLogkey(Session::getClientIp(), $request->userAgent());
-        if (false === $user->save() || false === Vigencia::vincular($user->nick, $user->logkey, $d['sub'], $emp, $now)) {
+        if (false === $user->save() || false === Vigencia::vincular($user->logkey, $d['sub'], $emp, $now)) {
             $this->fail(400, self::MSG);
         }
         $options = [
