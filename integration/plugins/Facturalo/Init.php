@@ -11,6 +11,7 @@ use FacturaScripts\Plugins\Facturalo\Lib\RolAdministracion;
 use FacturaScripts\Plugins\Facturalo\Lib\Staff;
 use FacturaScripts\Plugins\Facturalo\Lib\Sso;
 use FacturaScripts\Plugins\Facturalo\Lib\Turnstile;
+use FacturaScripts\Plugins\Facturalo\Lib\Vigencia;
 use Twig\TwigFunction;
 
 final class Init extends InitClass
@@ -23,6 +24,7 @@ final class Init extends InitClass
             @mkdir($dir, 0775, true);
         }
         $this->cerrarPanel();
+        $this->vigenciaSso();
         $this->loginConEmail();
         // SEC-LOGIN-001: clave pública del widget (null = inactivo)
         Html::addFunction(new TwigFunction('flTurnstile', fn() => Turnstile::sitekey()));
@@ -99,6 +101,26 @@ final class Init extends InitClass
         } catch (\Throwable $e) {
             // base de datos aun no instalada: se reintenta en la siguiente peticion
         }
+    }
+
+    // sesión abierta con billete cuyo acceso la gestoría ya no confirma: se anula en servidor y la petición sigue como anónima
+    private function vigenciaSso(): void
+    {
+        $nick = $_COOKIE['fsNick'] ?? '';
+        $logkey = $_COOKIE['fsLogkey'] ?? '';
+        if (PHP_SAPI === 'cli' || !is_string($nick) || !is_string($logkey) || '' === $nick || '' === $logkey) {
+            return;
+        }
+        try {
+            if (Vigencia::cerrarSiRevocada($nick, $logkey, time())) {
+                return;
+            }
+            setcookie('fsLogkey', '', time() - 3600, Tools::config('route', '/'));
+        } catch (\Throwable $e) {
+            Tools::log('master')->warning('sso-vigencia-error');
+        }
+        // ante la duda, esta petición no lleva sesión
+        unset($_COOKIE['fsNick'], $_COOKIE['fsLogkey']);
     }
 
     // Facturizate ES el panel de FS con marca blanca: abierto por defecto. Con FACTURALO_PANEL_CERRADO=1 (variable de entorno del pool) fuera de loopback solo se atiende la API.

@@ -4,6 +4,7 @@ namespace FacturaScripts\Plugins\Facturalo\Controller;
 use FacturaScripts\Core\Base\Controller;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Plugins\Facturalo\Lib\CuentaAcceso as Cuenta;
+use FacturaScripts\Plugins\Facturalo\Lib\Vigencia;
 
 /** «Mi acceso»: el administrador cambia su correo de acceso (coordinado con el master) y su contraseña, verificando la contraseña actual. */
 class CuentaAcceso extends Controller
@@ -39,11 +40,13 @@ class CuentaAcceso extends Controller
             $err = Cuenta::solicitarCorreo($user, (string)$this->request->input('actual', ''), (string)$this->request->input('nuevo', ''));
             null === $err ? Tools::log()->notice('Te hemos enviado un enlace al correo nuevo. Pulsa en él para confirmar el cambio.') : Tools::log()->warning(self::ERRORES[$err]);
         } elseif ('clave' === $action) {
+            $anterior = (string)$user->logkey;
             $err = Cuenta::cambiarClave($user, (string)$this->request->input('actual', ''), (string)$this->request->input('nueva', ''), (string)$this->request->input('nueva2', ''));
             if (null !== $err) {
                 Tools::log()->warning(self::ERRORES[$err]);
                 return;
             }
+            Vigencia::reenlazar($user->nick, $anterior, $user->logkey);
             // setPassword rota la clave de sesión: se renueva la cookie para no echar al usuario que acaba de cambiarla
             setcookie('fsLogkey', $user->logkey, [
                 'expires' => time() + (int)Tools::config('cookies_expire', 31536000),

@@ -285,7 +285,7 @@ jobs:
           mkdir -p Plugins Test/Plugins
           cp -r integration/plugins/Facturalo Plugins/
           # solo las pruebas de acceso: otras del plugin necesitan una instalación con el asistente completado
-          cp integration/plugins/Facturalo/Test/main/{Acceso,CuentaAcceso,LoginEmail,RecuperarClave,Sso}Test.php Test/Plugins/
+          cp integration/plugins/Facturalo/Test/main/{Acceso,CuentaAcceso,LoginEmail,RecuperarClave,Sso,Vigencia}Test.php Test/Plugins/
           echo 'Facturalo' > Test/Plugins/install-plugins.txt
           php Test/install-plugins.php
           # sin parar en el primer fallo, para ver todos
