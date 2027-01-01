@@ -3,6 +3,7 @@ namespace FacturaScripts\Plugins\Facturalo\Lib;
 
 use FacturaScripts\Core\Http;
 use FacturaScripts\Core\Tools;
+use FacturaScripts\Core\Where;
 use FacturaScripts\Dinamic\Model\User;
 use FacturaScripts\Plugins\Facturalo\Model\FacturaloSsoSesion;
 
@@ -40,12 +41,17 @@ final class Vigencia
         return 200 === $estado && is_array($json) && is_bool($json['vigente'] ?? null) ? $json['vigente'] : null;
     }
 
-    /** Apunta la sesión recién abierta con un billete; false si no se pudo guardar (entonces no se entra). */
-    public static function vincular(string $nick, string $logkey, string $sub, string $emp, int $now): bool
+    /**
+     * Apunta la sesión recién abierta con un billete; false si no se pudo guardar (entonces no se entra).
+     * Una fila por clave de sesión: dos entradas a la vez no pueden pisarse y dejar una sesión sin comprobar.
+     */
+    public static function vincular(string $logkey, string $sub, string $emp, int $now): bool
     {
+        // las filas sin actividad durante más de lo que dura la cookie ya no corresponden a ninguna sesión
+        foreach (FacturaloSsoSesion::all([Where::lt('comprobado', $now - (int)Tools::config('cookies_expire', 31536000))]) as $old) {
+            $old->delete();
+        }
         $s = new FacturaloSsoSesion();
-        $s->load($nick);
-        $s->nick = $nick;
         $s->logkeyhash = hash('sha256', $logkey);
         $s->sub = $sub;
         $s->emp = $emp;
@@ -54,20 +60,20 @@ final class Vigencia
         return $s->save();
     }
 
-    /** La clave de sesión cambió sin cerrar la sesión (cambio de contraseña): sigue siendo la misma sesión. */
-    public static function reenlazar(string $nick, string $anterior, string $nueva): void
+    /**
+     * La clave de sesión cambió sin cerrar la sesión (cambio de contraseña): sigue siendo la misma sesión.
+     * false = era de billete y no se pudo apuntar la clave nueva: no hay que entregarla.
+     */
+    public static function reenlazar(string $anterior, string $nueva, int $now): bool
     {
-        $s = self::sesion($nick, $anterior);
-        if (null !== $s) {
-            $s->logkeyhash = hash('sha256', $nueva);
-            $s->save();
-        }
+        $s = self::sesion($anterior);
+        return null === $s || self::vincular($nueva, $s->sub, $s->emp, $now);
     }
 
     /** false = esta sesión debe cerrarse ya. */
-    public static function sigue(string $nick, string $logkey, int $now): bool
+    public static function sigue(string $logkey, int $now): bool
     {
-        $s = self::sesion($nick, $logkey);
+        $s = self::sesion($logkey);
         if (null === $s || $now - $s->comprobado < self::FRESCO) {
             return true;
         }
@@ -91,7 +97,7 @@ final class Vigencia
     /** true si la sesión puede seguir; si no, anula su clave en servidor (la cookie deja de valer) y devuelve false. */
     public static function cerrarSiRevocada(string $nick, string $logkey, int $now): bool
     {
-        if (self::sigue($nick, $logkey, $now)) {
+        if (self::sigue($logkey, $now)) {
             return true;
         }
         $u = new User();
@@ -104,9 +110,9 @@ final class Vigencia
         return false;
     }
 
-    private static function sesion(string $nick, string $logkey): ?FacturaloSsoSesion
+    private static function sesion(string $logkey): ?FacturaloSsoSesion
     {
         $s = new FacturaloSsoSesion();
-        return $s->load($nick) && hash_equals((string)$s->logkeyhash, hash('sha256', $logkey)) ? $s : null;
+        return $s->load(hash('sha256', $logkey)) ? $s : null;
     }
 }

@@ -34,9 +34,9 @@ final class VigenciaTest extends TestCase
         };
     }
 
-    private function sesion(string $nick, string $logkey = 'clave-de-sesion'): void
+    private function sesion(string $logkey): void
     {
-        $this->assertTrue(Vigencia::vincular($nick, $logkey, self::SUB, self::EMP, self::T0));
+        $this->assertTrue(Vigencia::vincular($logkey, self::SUB, self::EMP, self::T0));
     }
 
     public function testLaPreguntaVaFirmadaYNoValeComoBilleteDeAcceso(): void
@@ -67,39 +67,49 @@ final class VigenciaTest extends TestCase
     {
         $this->sesion('vg-rev');
         $this->responde(200, ['vigente' => false]);
-        $this->assertTrue(Vigencia::sigue('vg-rev', 'clave-de-sesion', self::T0 + 59));
+        $this->assertTrue(Vigencia::sigue('vg-rev', self::T0 + 59));
         $this->assertSame(0, $this->llamadas);
-        $this->assertFalse(Vigencia::sigue('vg-rev', 'clave-de-sesion', self::T0 + 60));
-        $this->assertFalse(Vigencia::sigue('vg-rev', 'clave-de-sesion', self::T0 + 61));
+        $this->assertFalse(Vigencia::sigue('vg-rev', self::T0 + 60));
+        $this->assertFalse(Vigencia::sigue('vg-rev', self::T0 + 61));
     }
 
     public function testSinRespuestaAguantaLaGraciaYDespuesSeCierra(): void
     {
         $this->sesion('vg-caida');
         $this->responde(0, null);
-        $this->assertTrue(Vigencia::sigue('vg-caida', 'clave-de-sesion', self::T0 + 100));
-        $this->assertTrue(Vigencia::sigue('vg-caida', 'clave-de-sesion', self::T0 + 110));
+        $this->assertTrue(Vigencia::sigue('vg-caida', self::T0 + 100));
+        $this->assertTrue(Vigencia::sigue('vg-caida', self::T0 + 110));
         $this->assertSame(1, $this->llamadas, 'no insiste antes del reintento');
-        $this->assertFalse(Vigencia::sigue('vg-caida', 'clave-de-sesion', self::T0 + Vigencia::GRACIA + 1));
+        $this->assertFalse(Vigencia::sigue('vg-caida', self::T0 + Vigencia::GRACIA + 1));
     }
 
     public function testConfirmadaRenuevaElPlazoYSigueAunqueCambieLaClaveDeSesion(): void
     {
         $this->sesion('vg-ok');
         $this->responde(200, ['vigente' => true]);
-        $this->assertTrue(Vigencia::sigue('vg-ok', 'clave-de-sesion', self::T0 + 800));
-        Vigencia::reenlazar('vg-ok', 'clave-de-sesion', 'clave-nueva');
+        $this->assertTrue(Vigencia::sigue('vg-ok', self::T0 + 800));
+        $this->assertTrue(Vigencia::reenlazar('vg-ok', 'vg-nueva', self::T0 + 800));
         $this->responde(200, ['vigente' => false]);
-        $this->assertFalse(Vigencia::sigue('vg-ok', 'clave-nueva', self::T0 + 900));
+        $this->assertFalse(Vigencia::sigue('vg-nueva', self::T0 + 900));
     }
 
     public function testUnaSesionConContrasenaPropiaNoSePregunta(): void
     {
         $this->sesion('vg-local');
+        $this->sesion('vg-local-2');
         $this->responde(200, ['vigente' => false]);
-        $this->assertTrue(Vigencia::sigue('vg-local', 'otra-clave', self::T0 + 5000));
-        $this->assertTrue(Vigencia::sigue('vg-sin-sso', 'clave-de-sesion', self::T0 + 5000));
+        $this->assertTrue(Vigencia::sigue('clave-de-login-propio', self::T0 + 5000));
+        $this->assertTrue(Vigencia::sigue('otra-clave-propia', self::T0 + 5000));
         $this->assertSame(0, $this->llamadas);
+    }
+
+    public function testDosEntradasDelMismoUsuarioSeCompruebanLasDos(): void
+    {
+        $this->sesion('vg-doble-a');
+        $this->sesion('vg-doble-b');
+        $this->responde(200, ['vigente' => false]);
+        $this->assertFalse(Vigencia::sigue('vg-doble-a', self::T0 + 60));
+        $this->assertFalse(Vigencia::sigue('vg-doble-b', self::T0 + 60));
     }
 
     public function testAlRevocarLaCookieDejaDeValerEnElServidor(): void
@@ -110,7 +120,7 @@ final class VigenciaTest extends TestCase
         $this->assertTrue($u->setPassword('Prueba123'));
         $logkey = $u->newLogkey('127.0.0.1');
         $this->assertTrue($u->save());
-        $this->sesion('vg-cookie', $logkey);
+        $this->sesion($logkey);
         $this->responde(200, ['vigente' => false]);
 
         $this->assertFalse(Vigencia::cerrarSiRevocada('vg-cookie', $logkey, self::T0 + 60));
