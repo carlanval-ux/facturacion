@@ -106,6 +106,7 @@ final class Vigencia
         $sql = 'UPDATE ' . User::tableName() . ' SET logkey = ' . $db->var2str(Tools::randomString(99))
             . ' WHERE nick = ' . $db->var2str($nick) . ' AND logkey = ' . $db->var2str($logkey) . ';';
         if ($db->exec($sql)) {
+            (new User())->clearCache();
             Tools::log('master')->notice('sso-sesion-cerrada', ['%nick%' => $nick]);
         }
         return false;
