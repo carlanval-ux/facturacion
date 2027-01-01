@@ -1,6 +1,7 @@
 <?php
 namespace FacturaScripts\Plugins\Facturalo\Lib;
 
+use FacturaScripts\Core\Base\DataBase;
 use FacturaScripts\Core\Http;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Core\Where;
@@ -100,12 +101,12 @@ final class Vigencia
         if (self::sigue($logkey, $now)) {
             return true;
         }
-        $u = new User();
-        if ($u->load($nick) && $u->verifyLogkey($logkey)) {
-            $u->logkey = Tools::randomString(99);
-            if ($u->save()) {
-                Tools::log('master')->notice('sso-sesion-cerrada', ['%nick%' => $nick]);
-            }
+        // solo la clave y solo si sigue siendo esta: guardar el usuario entero pisaría un acceso o un cambio de contraseña simultáneo
+        $db = new DataBase();
+        $sql = 'UPDATE ' . User::tableName() . ' SET logkey = ' . $db->var2str(Tools::randomString(99))
+            . ' WHERE nick = ' . $db->var2str($nick) . ' AND logkey = ' . $db->var2str($logkey) . ';';
+        if ($db->exec($sql)) {
+            Tools::log('master')->notice('sso-sesion-cerrada', ['%nick%' => $nick]);
         }
         return false;
     }
