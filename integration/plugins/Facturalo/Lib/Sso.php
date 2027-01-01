@@ -90,8 +90,8 @@ final class Sso
         return null;
     }
 
-    /** Billete de orden de cuenta hacia el master (aud propio: no vale como billete de acceso). */
-    public static function firmar(string $secret, array $datos, ?int $now = null): string
+    /** Billete firmado hacia el master (aud propio: no vale como billete de acceso). */
+    public static function firmar(string $secret, array $datos, ?int $now = null, string $aud = 'facturizate-cuenta'): string
     {
         $now = $now ?? time();
         $b = fn(string $s) => rtrim(strtr(base64_encode($s), '+/', '-_'), '=');
@@ -99,8 +99,14 @@ final class Sso
         $r[12] = '4';
         $r[16] = '89ab'[random_int(0, 3)];
         $jti = substr($r, 0, 8) . '-' . substr($r, 8, 4) . '-' . substr($r, 12, 4) . '-' . substr($r, 16, 4) . '-' . substr($r, 20);
-        $p = $b(json_encode(['aud' => 'facturizate-cuenta', 'jti' => $jti, 'iat' => $now, 'exp' => $now + self::TTL] + $datos));
+        $p = $b(json_encode(['aud' => $aud, 'jti' => $jti, 'iat' => $now, 'exp' => $now + self::TTL] + $datos));
         return 'v1.' . $p . '.' . $b(hash_hmac('sha256', 'v1.' . $p, $secret, true));
+    }
+
+    /** El master (la gestoría): fuente de verdad de cuentas y accesos. */
+    public static function masterUrl(): string
+    {
+        return rtrim((string)(getenv('FACTURALO_MASTER_URL') ?: 'https://app.facturizate.com'), '/');
     }
 
     private static function b64d(string $s): ?string
